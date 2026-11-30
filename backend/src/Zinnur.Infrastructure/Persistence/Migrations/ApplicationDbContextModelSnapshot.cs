@@ -297,6 +297,12 @@ namespace Zinnur.Infrastructure.Persistence.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("character varying(300)");
 
+                    b.Property<string>("Segments")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasDefaultValueSql("'[]'::jsonb");
+
                     b.Property<long>("SessionId")
                         .HasColumnType("bigint");
 
@@ -3852,6 +3858,41 @@ namespace Zinnur.Infrastructure.Persistence.Migrations
                     b.ToTable("SessionReviewScores", (string)null);
                 });
 
+            modelBuilder.Entity("Zinnur.Domain.Entities.StaffGroupMember", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long?>("AddedById")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamptz");
+
+                    b.Property<long>("GroupId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamptz");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("IX_StaffGroupMembers_UserId");
+
+                    b.HasIndex("GroupId", "UserId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_StaffGroupMembers_GroupId_UserId");
+
+                    b.ToTable("StaffGroupMembers", (string)null);
+                });
+
             modelBuilder.Entity("Zinnur.Domain.Entities.StudentAccount", b =>
                 {
                     b.Property<long>("Id")
@@ -6258,6 +6299,25 @@ namespace Zinnur.Infrastructure.Persistence.Migrations
                     b.Navigation("SessionReview");
                 });
 
+            modelBuilder.Entity("Zinnur.Domain.Entities.StaffGroupMember", b =>
+                {
+                    b.HasOne("Zinnur.Domain.Entities.Group", "Group")
+                        .WithMany("StaffMembers")
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Zinnur.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Group");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Zinnur.Domain.Entities.StudentAccount", b =>
                 {
                     b.HasOne("Zinnur.Domain.Entities.User", "Student")
@@ -6630,6 +6690,8 @@ namespace Zinnur.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Zinnur.Domain.Entities.Group", b =>
                 {
                     b.Navigation("Members");
+
+                    b.Navigation("StaffMembers");
                 });
 
             modelBuilder.Entity("Zinnur.Domain.Entities.GroupChatMessage", b =>

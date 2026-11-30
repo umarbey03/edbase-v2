@@ -36,6 +36,8 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
 
     public DbSet<GroupMember> GroupMembers => Set<GroupMember>();
 
+    public DbSet<StaffGroupMember> StaffGroupMembers => Set<StaffGroupMember>();
+
     public DbSet<LiveSession> LiveSessions => Set<LiveSession>();
 
     public DbSet<Attendance> Attendances => Set<Attendance>();

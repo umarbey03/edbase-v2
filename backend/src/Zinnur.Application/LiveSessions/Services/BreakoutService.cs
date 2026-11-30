@@ -73,7 +73,7 @@ public sealed class BreakoutService(
             throw new ConflictException("Ichki guruhlar allaqachon ochiq.");
 
         var students = (await presence.ListAsync(sessionId, ct))
-            .Where(IsStudent)
+            .Where(entry => IsParticipant(access, entry))
             .Select(entry => entry.UserId)
             .Distinct()
             .ToList();
@@ -110,7 +110,7 @@ public sealed class BreakoutService(
 
         // Faqat shu darsning o'quvchisi: guruhda turgan yoki hozir darsda bo'lgan.
         var known = state.Rooms.Any(room => room.StudentIds.Contains(studentId))
-            || (await presence.ListAsync(sessionId, ct)).Any(entry => entry.UserId == studentId && IsStudent(entry));
+            || (await presence.ListAsync(sessionId, ct)).Any(entry => entry.UserId == studentId && IsParticipant(access, entry));
         if (!known)
             throw new ConflictException("O'quvchi darsda emas.");
 
@@ -190,7 +190,8 @@ public sealed class BreakoutService(
             if (await LiveRoomRemoval.IsRemovedAsync(cache, sessionId, userId, ct))
                 throw new ForbiddenException(LiveRoomRemoval.RemovedMessage);
 
-            await paymentBlock.EnsureAllowedAsync(userId, PaymentBlockScope.Live, ct);
+            if (access.StaffParticipants is null)
+                await paymentBlock.EnsureAllowedAsync(userId, PaymentBlockScope.Live, ct);
         }
         else
         {
@@ -226,7 +227,8 @@ public sealed class BreakoutService(
     // ---------------------------------------------------------------- yordamchilar
 
     private sealed record Access(
-        long UserId, LiveSessionDto Session, bool IsStudent, string DisplayName, string RoomName);
+        long UserId, LiveSessionDto Session, bool IsStudent, string DisplayName, string RoomName,
+        IReadOnlySet<long>? StaffParticipants);
 
     private async Task<Access> AuthorizeAsync(long sessionId, long userId, CancellationToken ct)
     {
@@ -238,12 +240,26 @@ public sealed class BreakoutService(
             .Select(u => new { u.Role, u.FullName })
             .FirstAsync(ct);
 
-        var roomName = await db.LiveSessions.AsNoTracking()
+        var room = await db.LiveSessions.AsNoTracking()
             .Where(s => s.Id == sessionId)
-            .Select(s => s.RoomName)
+            .Select(s => new { s.RoomName, s.GroupId, Staff = s.Group!.Type == GroupType.Staff })
             .FirstAsync(ct);
 
-        return new Access(userId, session, user.Role == UserRole.Student, user.FullName, roomName);
+        // ★ USTOZLAR DARSI (2026-11-30): guruhlarga bo'linadiganlar — tinglovchi
+        //   ustoz va kuratorlar. Ular bu darsda o'quvchi o'rnida.
+        if (room.Staff)
+        {
+            var participants = (await db.StaffGroupMembers.AsNoTracking()
+                    .Where(m => m.GroupId == room.GroupId)
+                    .Select(m => m.UserId)
+                    .ToListAsync(ct))
+                .ToHashSet();
+
+            return new Access(
+                userId, session, participants.Contains(userId), user.FullName, room.RoomName, participants);
+        }
+
+        return new Access(userId, session, user.Role == UserRole.Student, user.FullName, room.RoomName, null);
     }
 
     private async Task<Access> AuthorizeManagerAsync(long sessionId, long userId, CancellationToken ct)
@@ -259,8 +275,10 @@ public sealed class BreakoutService(
     private static bool IsLive(LiveSessionDto session) =>
         string.Equals(session.Status, nameof(SessionStatus.Live), StringComparison.Ordinal);
 
-    private static bool IsStudent(PresenceEntry entry) =>
-        string.Equals(entry.Role, nameof(UserRole.Student), StringComparison.Ordinal);
+    private static bool IsParticipant(Access access, PresenceEntry entry) =>
+        access.StaffParticipants is { } staff
+            ? staff.Contains(entry.UserId)
+            : string.Equals(entry.Role, nameof(UserRole.Student), StringComparison.Ordinal);
 
     private static string Key(long sessionId) => StateKey(sessionId);
 
@@ -344,7 +362,7 @@ public sealed class BreakoutService(
             return new BreakoutStateDto(false, null, [], [], null, access.Session.IsHost);
 
         var online = (await presence.ListAsync(sessionId, ct))
-            .Where(IsStudent)
+            .Where(entry => IsParticipant(access, entry))
             .DistinctBy(entry => entry.UserId)
             .ToDictionary(entry => entry.UserId, entry => entry.DisplayName);
 

@@ -33,14 +33,14 @@ namespace Zinnur.WebApi.Controllers;
 public sealed class SessionReviewsController(ISessionReviewService reviews) : ControllerBase
 {
     /// <summary>Tahlilni yozadigan rollar (R29).</summary>
-    private const string WriteRoles = "Academic,Admin";
+    private const string WriteRoles = "Methodist,Academic,Admin";
 
     /// <summary>
     /// Tahlilni o'qiydigan rollar: yuqoridagilar + darsning O'Z ustozi
     /// yoki kuratori (R30). "O'Z darsi" sharti atribut bilan ifodalanmaydi
     /// — u servisda.
     /// </summary>
-    private const string ReadRoles = "Teacher,Assistant,Academic,Admin";
+    private const string ReadRoles = "Teacher,Assistant,Methodist,Academic,Admin";
 
     /// <summary>
     /// Darsning sifat tahlili.

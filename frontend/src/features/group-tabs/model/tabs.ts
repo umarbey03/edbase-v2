@@ -130,3 +130,18 @@ export function visibleGroupTabs(role: string | null): GroupTabDef[] {
 export function defaultGroupTab(role: string | null): GroupTabKey {
   return visibleGroupTabs(role)[0]?.key ?? 'att'
 }
+
+/**
+ * USTOZLAR GURUHI (2026-11-30): metodist darsi. Baho, vazifa, test, reyting
+ * va o'quvchi chati bu guruhda ma'nosiz — faqat davomat, darslar,
+ * tinglovchilar va yozuvlar.
+ */
+export function staffGroupTabs(): GroupTabDef[] {
+  const pick = (key: GroupTabKey): GroupTabDef => GROUP_TABS.find((tab) => tab.key === key)!
+  return [
+    pick('att'),
+    pick('lessons'),
+    { ...pick('students'), label: 'Tinglovchilar', icon: 'users' },
+    pick('recordings'),
+  ]
+}

@@ -1,4 +1,6 @@
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Zinnur.Domain.Entities;
 
@@ -16,6 +18,8 @@ public sealed class AttendanceConfiguration : IEntityTypeConfiguration<Attendanc
     /// </summary>
     public const int ReasonMaxLength = 300;
 
+    private static readonly JsonSerializerOptions SegmentJson = new(JsonSerializerDefaults.Web);
+
     public void Configure(EntityTypeBuilder<Attendance> builder)
     {
         ArgumentNullException.ThrowIfNull(builder);
@@ -30,6 +34,18 @@ public sealed class AttendanceConfiguration : IEntityTypeConfiguration<Attendanc
         // "Sababli" izohi (2026-08-16) — AYNI chegara, `Reason` bilan bir
         // xil mulohaza (izoh yuqorida).
         builder.Property(a => a.ExcuseReason).HasMaxLength(ReasonMaxLength);
+
+        // Kirish-chiqish oraliqlari (2026-11-30) — jsonb. Eski qatorlarda `[]`.
+        builder.Property(a => a.Segments)
+            .HasColumnType("jsonb")
+            .HasDefaultValueSql("'[]'::jsonb")
+            .HasConversion(
+                v => JsonSerializer.Serialize(v, SegmentJson),
+                v => JsonSerializer.Deserialize<List<AttendanceSegment>>(v, SegmentJson) ?? new List<AttendanceSegment>(),
+                new ValueComparer<List<AttendanceSegment>>(
+                    (a, b) => (a ?? new List<AttendanceSegment>()).SequenceEqual(b ?? new List<AttendanceSegment>()),
+                    v => v.Aggregate(0, (h, x) => HashCode.Combine(h, x.GetHashCode())),
+                    v => v.ToList()));
 
         builder.HasOne(a => a.Session)
             .WithMany()

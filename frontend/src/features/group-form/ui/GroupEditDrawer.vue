@@ -90,6 +90,8 @@ const GROUP_TYPES: ReadonlyArray<{ value: GroupTypeName; label: string }> = [
   { value: 'Group', label: 'Guruh' },
   { value: 'Individual', label: 'Individual' },
   { value: 'Curator', label: 'Kurator guruhi' },
+  // Metodist ustoz va kuratorlarga dars o'tadi (2026-11-30).
+  { value: 'Staff', label: 'Ustozlar guruhi' },
 ]
 
 const SECTION_KEYS: readonly GroupSectionKey[] = ['basic', 'schedule', 'course']
@@ -210,7 +212,20 @@ const assistantsQuery = useQuery({
   enabled: staffEnabled,
 })
 
-const teachers = computed(() => teachersQuery.data.value?.items ?? [])
+const methodistsQuery = useQuery({
+  queryKey: ['users', 'role', 'Methodist'],
+  queryFn: ({ signal }) => fetchUsers({ role: 'Methodist', pageSize: 100 }, { signal }),
+  enabled: staffEnabled,
+})
+
+/** Ustozlar guruhi — darsni metodist o'tadi, kurator va kurator guruhi yo'q. */
+const isStaffGroup = computed(() => forms.value.basic.type === 'Staff')
+
+const teachers = computed(() =>
+  isStaffGroup.value
+    ? (methodistsQuery.data.value?.items ?? [])
+    : (teachersQuery.data.value?.items ?? []),
+)
 const assistants = computed(() => assistantsQuery.data.value?.items ?? [])
 
 /*
@@ -273,7 +288,7 @@ interface CuratorOption {
 }
 
 const isCuratorGroup = computed(() => forms.value.basic.type === 'Curator')
-const curatorPickerEnabled = computed(() => props.open && !isCuratorGroup.value)
+const curatorPickerEnabled = computed(() => props.open && !isCuratorGroup.value && !isStaffGroup.value)
 
 const curatorCandidatesQuery = useQuery({
   queryKey: ['groups', 'curator-candidates', computed(() => props.groupId)],
@@ -326,10 +341,19 @@ function toggleWeekday(day: DayOfWeekName): void {
   bog'lanishni jimgina tozalab yuborardi.
 */
 function onTypeChange(event: Event): void {
+  const previousType = forms.value.basic.type
   const value = (event.target as HTMLSelectElement).value as GroupTypeName
   forms.value.basic.type = value
   // Kurator guruhining O'ZI boshqa kuratorga bog'lanmaydi (Domain qoidasi).
   if (value === 'Curator') forms.value.basic.curatorGroupId = null
+
+  // Ustozlar guruhiga o'tish yoki undan chiqish: ustoz/metodist ro'yxati
+  // boshqa, avvalgi tanlov mos kelmaydi.
+  if (value === 'Staff' || previousType === 'Staff') {
+    forms.value.basic.teacherId = null
+    forms.value.basic.assistantId = null
+    forms.value.basic.curatorGroupId = null
+  }
 }
 
 /**
@@ -704,6 +728,7 @@ const serverVideoStartLabel = computed(() => {
             </select>
           </BaseField>
           <BaseField
+            v-if="!isStaffGroup"
             label="Kurator guruhi"
             :hint="
               isCuratorGroup
@@ -773,7 +798,10 @@ const serverVideoStartLabel = computed(() => {
         </div>
 
         <div class="mt-3 grid gap-3 sm:grid-cols-2">
-          <BaseField label="Ustoz">
+          <BaseField
+            :label="isStaffGroup ? 'Metodist' : 'Ustoz'"
+            :hint="isStaffGroup ? 'Darsni metodist o‘tadi. Tinglovchilar guruh sahifasidan qo‘shiladi.' : undefined"
+          >
             <select
               v-model="forms.basic.teacherId"
               class="zn-input"
@@ -790,7 +818,10 @@ const serverVideoStartLabel = computed(() => {
               </option>
             </select>
           </BaseField>
-          <BaseField label="Kurator">
+          <BaseField
+            v-if="!isStaffGroup"
+            label="Kurator"
+          >
             <select
               v-model="forms.basic.assistantId"
               class="zn-input"

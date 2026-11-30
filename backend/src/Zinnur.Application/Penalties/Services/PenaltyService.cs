@@ -400,6 +400,8 @@ public sealed class PenaltyService(
             .Where(s => s.Status == SessionStatus.Scheduled
                 && s.ScheduledEnd < now
                 && s.HostId != null
+                // Ustozlar guruhi darsi intizom jarimasiga kirmaydi (2026-11-30).
+                && s.Group!.Type != GroupType.Staff
                 && !db.Penalties.Any(p => p.SessionId == s.Id && p.Kind == PenaltyKind.MissedLesson))
             .Select(s => new { s.Id, s.HostId, s.ScheduledStart })
             .Take(200)

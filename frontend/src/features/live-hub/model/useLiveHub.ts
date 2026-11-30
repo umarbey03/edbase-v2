@@ -104,6 +104,7 @@ function asRole(value: unknown): UserRoleName {
     value === 'Assistant' ||
     value === 'Academic' ||
     value === 'Admin' ||
+    value === 'Methodist' ||
     value === 'Student'
     ? value
     : 'Student'

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import {
@@ -31,11 +31,13 @@ import {
   LessonsTab,
   TasksTab,
   TestsTab,
+  staffGroupTabs,
   UpNextBanner,
   visibleGroupTabs,
 } from '@/features/group-tabs'
 import type { GroupTabKey } from '@/features/group-tabs'
 import GroupMembersPanel from '@/features/group-members/ui/GroupMembersPanel.vue'
+import { StaffMembersPanel } from '@/features/staff-group'
 import StudentProfileDrawer from '@/features/student-profile/ui/StudentProfileDrawer.vue'
 import { toUserMessage } from '@/shared/api'
 import { formatDateWithYear } from '@/shared/lib/datetime'
@@ -109,7 +111,19 @@ const canManage = computed(() => auth.role !== null && isManagerRole(auth.role))
   bo'limi/adminda esa "O'quvchilar" BIRINCHI (yangi talab, `tabs.ts` izohi).
   Ustoz/kuratorda tartib TEGILMAGAN.
 */
-const tabs = computed(() => visibleGroupTabs(auth.role))
+const isStaffGroup = computed(() => group.value?.type === 'Staff')
+
+/** Ustozlar guruhi tinglovchilarini o'quv bo'limi va guruhning o'z metodisti boshqaradi. */
+const canManageListeners = computed(
+  () => canManage.value || (auth.role === 'Methodist' && group.value?.teacherId === auth.userId),
+)
+
+const tabs = computed(() => (isStaffGroup.value ? staffGroupTabs() : visibleGroupTabs(auth.role)))
+
+// Guruh yuklangach tablar to'plami o'zgarishi mumkin — tanlangan tab yo'qolib qolmasin.
+watch(tabs, (next) => {
+  if (!next.some((tab) => tab.key === activeTab.value)) activeTab.value = next[0]?.key ?? 'att'
+})
 
 /*
   Standart tab ham rolga mos: `defaultGroupTab` ko'rinadigan tablarning
@@ -462,6 +476,11 @@ function refreshSubmissions(): void {
         <BoardTab
           v-else-if="activeTab === 'board'"
           :group-id="groupId"
+        />
+        <StaffMembersPanel
+          v-else-if="activeTab === 'students' && isStaffGroup"
+          :group-id="groupId"
+          :can-manage="canManageListeners"
         />
         <GroupMembersPanel
           v-else-if="activeTab === 'students'"

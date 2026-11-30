@@ -28,7 +28,7 @@ public sealed class RecordingsController(IRecordingService recordings) : Control
     /// servisda: o'quv bo'limi xodimi ham boshqa guruhning darsini yoza
     /// olmasligi kerak, va buni rol atributi ifodalay olmaydi.
     /// </remarks>
-    private const string HostRoles = "Teacher,Assistant,Academic,Admin";
+    private const string HostRoles = "Teacher,Assistant,Methodist,Academic,Admin";
 
     // ================================================================= dars ichidan
 

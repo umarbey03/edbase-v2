@@ -93,6 +93,10 @@ public sealed class LessonAccrualService(
 
         if (session is null || session.Group is not { } group) return;
 
+        // ★ USTOZLAR GURUHI (2026-11-30): metodist darsi o'quv to'lovi ham,
+        //   ustoz oyligi ham emas — pul harakati umuman yo'q.
+        if (group.IsStaffGroup) return;
+
         // FAQAT YAKUNLANGAN darsda pul harakati bor. Bu METOD ikkita
         // yo'ldan chaqiriladi: `LiveSessionService.EndAsync` (dars ENDI
         // Ended bo'ldi) va bepul/sababli TOGGLE'lari (dars hali `Scheduled`/

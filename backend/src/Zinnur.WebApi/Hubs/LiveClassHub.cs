@@ -95,6 +95,7 @@ public sealed class LiveClassHub(
 
     private const string SessionItemKey = "sessionId";
     private const string HiddenItemKey = "hidden";
+    private const string StaffListenerItemKey = "staff-listener";
 
     // ---------------------------------------------------------------- yordamchi
 
@@ -144,7 +145,7 @@ public sealed class LiveClassHub(
     /// </summary>
     private static bool IsHiddenObserver(LiveSessionDto session, string role) =>
         !session.IsHost
-        && role is nameof(UserRole.Admin) or nameof(UserRole.Academic);
+        && role is nameof(UserRole.Admin) or nameof(UserRole.Academic) or nameof(UserRole.Methodist);
 
     private bool IsHidden =>
         Context.Items.TryGetValue(HiddenItemKey, out var v) && v is true;
@@ -188,6 +189,8 @@ public sealed class LiveClassHub(
 
         var hidden = IsHiddenObserver(dto, RoleName);
         Context.Items[HiddenItemKey] = hidden;
+        Context.Items[StaffListenerItemKey] = dto.IsStaffLesson && !dto.IsHost && !hidden
+            && RoleName is nameof(UserRole.Teacher) or nameof(UserRole.Assistant);
 
         // Ko'rinmas kuzatuvchi ro'yxatni oladi, lekin o'zi unga tushmaydi.
         // Davomat ham yozilmaydi — kuzatuvchi uchun servis baribir yozmaydi.
@@ -352,7 +355,8 @@ public sealed class LiveClassHub(
         // ★ `HubException` ATAYLAB: SignalR klientga FAQAT shu turdagi
         // istisno matnini uzatadi (sinf izohidagi `ChatRateLimitMessage` ga
         // qarang), ya'ni sabab jimgina yo'qolmaydi.
-        if (!CanRaiseHand)
+        // ★ Ustozlar darsida tinglovchi ustoz/kurator ham qo'l ko'taradi (2026-11-30).
+        if (!CanRaiseHand && !(Context.Items.TryGetValue(StaffListenerItemKey, out var listener) && listener is true))
             throw new HubException("Qo'l ko'tarish faqat o'quvchilar uchun.");
 
         await presence.SetHandRaisedAsync(sessionId, userId, raised, Context.ConnectionAborted);
