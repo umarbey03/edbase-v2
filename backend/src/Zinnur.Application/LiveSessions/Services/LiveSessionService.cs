@@ -359,6 +359,8 @@ public sealed class LiveSessionService(
     {
         var (session, user) = await LoadAndAuthorizeAsync(sessionId, userId, ct, tracking: true);
 
+        HealStaleHost(session, user);
+
         if (!CanManage(session, user))
             throw new ForbiddenException("Faqat dars hosti darsni boshlay oladi.");
 
@@ -1280,6 +1282,31 @@ public sealed class LiveSessionService(
 
     private static bool IsHost(LiveSession session, User user) =>
         IsHost(user, session.HostId, session.Type, session.Group?.TeacherId, session.Group?.AssistantId);
+
+    /// <summary>
+    /// Eskirgan host — guruhning HOZIRGI xodimi darsni boshlaganda (2026-11-30).
+    ///
+    /// Darsda guruhning eski ustozi yozilib qolgan bo'lsa (ustoz almashtirilgan,
+    /// jadval yangilanishi bu darsni o'tkazib yuborgan), guruhning hozirgi
+    /// ustozi darsni ocha olmasdi va kuzatuvchi bo'lib kirardi. Bunday holatda
+    /// host shu yerda tuzatiladi.
+    ///
+    /// 🔴 O'RINBOSAR DARSIGA TEGILMAYDI: <c>OriginalHostId</c> to'ldirilgan
+    ///    bo'lsa, host ATAYLAB tayinlangan — asl ustoz kuzatuvchi bo'lib qoladi.
+    /// </summary>
+    private static void HealStaleHost(LiveSession session, User user)
+    {
+        if (session.Status != SessionStatus.Scheduled) return;
+        if (session.OriginalHostId is not null) return;
+        if (session.HostId is null || session.HostId == user.Id) return;
+
+        var groupHost = session.Type == SessionType.Assistant
+            ? session.Group?.AssistantId
+            : session.Group?.TeacherId;
+        if (groupHost != user.Id) return;
+
+        session.HostId = user.Id;
+    }
 
     /// <summary>
     /// Darsga KUZATUVCHI bo'lib kira oladigan xodim (2026-10-22, loyiha egasi
