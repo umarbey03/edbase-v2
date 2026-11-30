@@ -128,9 +128,17 @@ const reviewSessionId = ref<number | null>(null)
 const reviewTitle = ref('')
 const reviewGroupName = ref('')
 const reviewScheduledStart = ref('')
+/**
+ * Tahlil oynasida yoniga qo'yiladigan video (2026-11-30): tahlilchi videoni
+ * ko'rib, to'xtatib, shu oynaning o'zida yozadi. Darsda bir nechta yozuv
+ * bo'lsa — birinchi TAYYOR (`isPlayable`) si; tayyori bo'lmasa video yo'q.
+ */
+const reviewRecordingId = ref<number | null>(null)
 
 function openReview(sessionId: number): void {
-  const item = list.items.value.find((row) => row.recording.sessionId === sessionId)
+  const rows = list.items.value.filter((row) => row.recording.sessionId === sessionId)
+  const item = rows.find((row) => row.recording.isPlayable) ?? rows[0]
+  reviewRecordingId.value = item?.recording.isPlayable === true ? item.recording.id : null
   reviewTitle.value = item === undefined ? '' : recordingItemTitle(item)
   reviewGroupName.value = item?.groupName ?? ''
   reviewScheduledStart.value = item?.scheduledStart ?? ''
@@ -462,6 +470,7 @@ async function bulkSetVisibility(visible: boolean): Promise<void> {
       :title="reviewTitle"
       :group-name="reviewGroupName"
       :scheduled-start="reviewScheduledStart"
+      :recording-id="reviewRecordingId"
       @close="reviewSessionId = null"
       @saved="list.refetch()"
     />
