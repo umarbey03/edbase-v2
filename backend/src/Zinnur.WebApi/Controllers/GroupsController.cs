@@ -16,7 +16,7 @@ namespace Zinnur.WebApi.Controllers;
 /// "so'rov -> servis -> javob".
 ///
 /// RUXSAT IKKI QATLAMLI:
-///  1) Sinf darajasidagi <c>[Authorize(Roles = "Teacher,Assistant,Academic,Admin")]</c>
+///  1) Sinf darajasidagi <c>[Authorize(Roles = "Teacher,Assistant,Methodist,Academic,Admin")]</c>
 ///     — umumiy DARVOZA. O'quvchi bu kontrollerga umuman kirmaydi.
 ///  2) O'zgartiruvchi endpointlarda qo'shimcha
 ///     <c>[Authorize(Roles = "Academic,Admin")]</c>. ASP.NET atributlarni
@@ -34,7 +34,7 @@ namespace Zinnur.WebApi.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/v1/groups")]
-[Authorize(Roles = "Teacher,Assistant,Academic,Admin")]
+[Authorize(Roles = "Teacher,Assistant,Methodist,Academic,Admin")]
 [Produces("application/json")]
 public sealed class GroupsController(IGroupService groups) : ControllerBase
 {

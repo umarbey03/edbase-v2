@@ -12,6 +12,7 @@ const ROLE_LABELS: Record<UserRoleName, string> = {
   Assistant: 'Kurator',
   Academic: 'Akademik',
   Admin: 'Administrator',
+  Methodist: 'Metodist',
 }
 
 const ROLE_TONES: Record<UserRoleName, RoleTone> = {
@@ -20,6 +21,7 @@ const ROLE_TONES: Record<UserRoleName, RoleTone> = {
   Assistant: 'assistant',
   Academic: 'neutral',
   Admin: 'neutral',
+  Methodist: 'teacher',
 }
 
 export function roleLabel(role: string): string {
@@ -40,6 +42,7 @@ export const ROLE_OPTIONS: ReadonlyArray<{ value: UserRoleName; label: string }>
   { value: 'Student', label: ROLE_LABELS.Student },
   { value: 'Teacher', label: ROLE_LABELS.Teacher },
   { value: 'Assistant', label: ROLE_LABELS.Assistant },
+  { value: 'Methodist', label: ROLE_LABELS.Methodist },
   { value: 'Academic', label: ROLE_LABELS.Academic },
   { value: 'Admin', label: ROLE_LABELS.Admin },
 ]

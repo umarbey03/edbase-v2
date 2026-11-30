@@ -56,6 +56,16 @@ export interface AttendanceRowDto {
    */
   lessonAmount: number | null
   lessonChargedAmount: number | null
+  /**
+   * Kirish-chiqish oraliqlari (2026-11-30): darsning QAYSI qismida bo'lgani.
+   * `leftAt: null` — hozir xonada. Eski darslarda bo'sh.
+   */
+  segments?: AttendanceSegmentDto[] | null
+}
+
+export interface AttendanceSegmentDto {
+  joinedAt: string
+  leftAt: string | null
 }
 
 /** `GET /api/v1/live-sessions/{id}/attendance`. */

@@ -47,7 +47,8 @@ public sealed record LiveSessionDto(
     bool IsHost,
     string? HostName,
     int StudentCount,
-    int? OnlineCount);
+    int? OnlineCount,
+    bool IsStaffLesson = false);
 
 /// <summary>
 /// KALENDAR uchun dars.

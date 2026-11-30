@@ -5,7 +5,7 @@
  */
 
 /** SPEC 2: `UserRole` enum nomlari (JSON'da satr sifatida keladi). */
-export type UserRoleName = 'Student' | 'Teacher' | 'Assistant' | 'Academic' | 'Admin'
+export type UserRoleName = 'Student' | 'Teacher' | 'Assistant' | 'Academic' | 'Admin' | 'Methodist'
 
 /** SPEC 2: `SessionType` */
 export type SessionTypeName = 'Teacher' | 'Assistant'
@@ -273,6 +273,8 @@ export interface LiveSessionDto {
    * boshqa holat (manbasi Redis presence, davomat EMAS).
    */
   onlineCount: number | null
+  /** Ustozlar guruhi darsi (2026-11-30): xonada ustoz va kuratorlar tinglovchi. */
+  isStaffLesson?: boolean
 }
 
 /**
@@ -469,7 +471,7 @@ export interface PagedResult<T> {
 }
 
 /** `GroupType` enum. */
-export type GroupTypeName = 'Group' | 'Individual' | 'Curator'
+export type GroupTypeName = 'Group' | 'Individual' | 'Curator' | 'Staff'
 
 /** `DayOfWeek` — backend .NET nomlarini satr sifatida yuboradi. */
 export type DayOfWeekName =

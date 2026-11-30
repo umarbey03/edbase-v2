@@ -12,6 +12,13 @@ public enum UserRole
     Assistant = 2,
     Academic = 3,
     Admin = 4,
+
+    /// <summary>
+    /// Metodist (2026-11-30): ustozlar va kuratorlarga "Ustozlar guruhi"
+    /// orqali dars o'tadi, platformadagi darslarni kuzatadi, yozuvlarni
+    /// ko'radi va dars tahlilini yozadi. Moliya va boshqaruvga kirmaydi.
+    /// </summary>
+    Methodist = 5,
 }
 
 /// <summary>Dars turi: ustoz darsi yoki yordamchi (kurator) darsi.</summary>
@@ -63,6 +70,15 @@ public enum GroupType
     /// (<c>Group.CuratorGroupId</c>), o'zida to'g'ridan-to'g'ri a'zo bo'lmaydi.
     /// </summary>
     Curator = 2,
+
+    /// <summary>
+    /// Ustozlar guruhi (2026-11-30): metodist ustoz va kuratorlarga dars
+    /// o'tadi. Tinglovchilar <c>StaffGroupMember</c> da turadi, o'quvchi
+    /// a'zolar (<c>GroupMember</c>) BO'LMAYDI — shu tufayli to'lov, ball,
+    /// oylik va o'quvchi hisobotlariga hech narsa tushmaydi.
+    /// Haftada 1..7 kun.
+    /// </summary>
+    Staff = 3,
 }
 
 /// <summary>Uy vazifasiga topshirilgan javob holati.</summary>

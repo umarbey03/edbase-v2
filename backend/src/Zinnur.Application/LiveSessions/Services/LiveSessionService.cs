@@ -420,7 +420,9 @@ public sealed class LiveSessionService(
         //   administrator ko'rib chiqadi (sabab `PenaltyStatus` izohida).
         //   `SaveChanges` quyida — darsning `Live` holati bilan BITTA
         //   tranzaksiyada.
-        await penalties.DetectLateStartAsync(session, ct);
+        // Ustozlar darsi o'quv jarayoni intizomiga kirmaydi — jarima yo'q.
+        if (session.Group is not { IsStaffGroup: true })
+            await penalties.DetectLateStartAsync(session, ct);
 
         // ═══════════════════════════════════════════════════════════════
         // 🔴 BIR VAQTDA KELGAN IKKI "BOSHLASH" SO'ROVI (2026-09-05)
@@ -753,7 +755,7 @@ public sealed class LiveSessionService(
             // Admin va o'quv bo'limi kuzatuvchi bo'lsa — ustoz va o'quvchilarga
             // ko'rinmaydi (2026-10-23, loyiha egasi qarori). Kurator va asl
             // ustoz kuzatuvchi bo'lsa ham ko'rinib turadi.
-            Hidden: observer && user.Role is UserRole.Admin or UserRole.Academic));
+            Hidden: observer && user.Role is UserRole.Admin or UserRole.Academic or UserRole.Methodist));
 
         return new LiveKitJoinDto(liveKit.ServerUrl, token, session.RoomName, host, session.EndsAt);
     }
@@ -1120,8 +1122,12 @@ public sealed class LiveSessionService(
     {
         var (session, user) = await LoadAndAuthorizeAsync(sessionId, userId, ct);
 
-        // Davomat faqat o'quvchiga: host ham, kuzatuvchi xodim ham yozilmaydi.
-        if (user.Role != UserRole.Student || IsHost(session, user) || IsObserver(session, user)) return;
+        // Davomat faqat TINGLOVCHIGA: host ham, kuzatuvchi xodim ham yozilmaydi.
+        // Tinglovchi — o'quvchi, ustozlar guruhida esa ustoz/kurator (2026-11-30).
+        if (IsHost(session, user) || IsObserver(session, user)) return;
+
+        var staffLesson = session.Group is { IsStaffGroup: true };
+        if (staffLesson == (user.Role == UserRole.Student)) return;
 
         // ════════════════════════════════════════════════════════════════
         // 🔴 DAVOMAT FAQAT JONLI DARSDA (2026-10-22)
@@ -1140,8 +1146,12 @@ public sealed class LiveSessionService(
 
         // To'lov bloki LiveKit tokeni yo'lida bor edi, hub yo'lida yo'q edi:
         // video ko'ra olmaydigan qarzdor o'quvchi "Present" bo'lib qolardi.
-        var block = await paymentBlock.EvaluateAsync(userId, PaymentBlockScope.Live, ct);
-        if (block.Blocked) return;
+        // Xodimning to'lov hisobi yo'q — ustozlar darsida tekshirilmaydi.
+        if (!staffLesson)
+        {
+            var block = await paymentBlock.EvaluateAsync(userId, PaymentBlockScope.Live, ct);
+            if (block.Blocked) return;
+        }
 
         await RegisterJoinCoreAsync(sessionId, userId, ct);
         await db.SaveChangesAsync(ct);
@@ -1179,6 +1189,23 @@ public sealed class LiveSessionService(
         try
         {
             var present = await presence.ListAsync(session.Id, ct);
+
+            // ★ USTOZLAR DARSI (2026-11-30): kutayotganlar — tinglovchi xodimlar.
+            if (session.Group is { IsStaffGroup: true })
+            {
+                var presentIds = present.Select(e => e.UserId).ToHashSet();
+                var participants = await db.StaffGroupMembers.AsNoTracking()
+                    .Where(m => m.GroupId == session.GroupId && presentIds.Contains(m.UserId))
+                    .Select(m => m.UserId)
+                    .ToListAsync(ct);
+
+                foreach (var participantId in participants)
+                    await RegisterJoinCoreAsync(session.Id, participantId, ct);
+
+                await db.SaveChangesAsync(ct);
+                return;
+            }
+
             var studentIds = present
                 .Where(e => string.Equals(e.Role, nameof(UserRole.Student), StringComparison.Ordinal))
                 .Select(e => e.UserId)
@@ -1267,9 +1294,13 @@ public sealed class LiveSessionService(
         //   "Darsingiz boshlandi" xabarini olar, lekin kirmoqchi
         //   bo'lganda "ruxsatingiz yo'q" degan 403 olardi.
         //   Qoida endi bitta joyda — `GroupMembershipScope`.
-        var isMember = await db.GroupMembers.AsNoTracking()
-            .Where(GroupMembershipScope.ActiveIn(session.GroupId))
-            .AnyAsync(m => m.StudentId == userId, ct);
+        // ★ USTOZLAR GURUHI (2026-11-30): tinglovchilar alohida jadvalda.
+        var isMember = session.Group is { IsStaffGroup: true }
+            ? await db.StaffGroupMembers.AsNoTracking()
+                .AnyAsync(m => m.GroupId == session.GroupId && m.UserId == userId, ct)
+            : await db.GroupMembers.AsNoTracking()
+                .Where(GroupMembershipScope.ActiveIn(session.GroupId))
+                .AnyAsync(m => m.StudentId == userId, ct);
 
         if (!isMember)
             throw new ForbiddenException("Bu darsga ruxsatingiz yo'q.");
@@ -1317,7 +1348,7 @@ public sealed class LiveSessionService(
     /// </summary>
     private static bool IsObserver(LiveSession session, User user) =>
         !IsHost(session, user)
-        && (user.Role is UserRole.Admin or UserRole.Academic
+        && (user.Role is UserRole.Admin or UserRole.Academic or UserRole.Methodist
             || session.Group?.TeacherId == user.Id
             || session.Group?.AssistantId == user.Id
             || session.OriginalHostId == user.Id);
@@ -1361,7 +1392,9 @@ public sealed class LiveSessionService(
     private IQueryable<LiveSession> ScopeByRole(IQueryable<LiveSession> query, User user) =>
         user.Role switch
         {
-            UserRole.Admin or UserRole.Academic => query,
+            // ★ METODIST HAMMA DARSNI KO'RADI (2026-11-30): u tahlilchi ham —
+            //   ustozlarning o'quvchilar bilan darslarini kuzatadi.
+            UserRole.Admin or UserRole.Academic or UserRole.Methodist => query,
 
             // ★ `HostId` HAM TEKSHIRILADI (2026-08-18 da qo'shildi):
             //   o'rinbosar ustoz guruhning na ustozi, na kuratori —
@@ -1375,7 +1408,10 @@ public sealed class LiveSessionService(
             UserRole.Teacher or UserRole.Assistant =>
                 query.Where(s => s.Group!.TeacherId == user.Id
                     || s.Group!.AssistantId == user.Id
-                    || s.HostId == user.Id),
+                    || s.HostId == user.Id
+                    // ★ Ustozlar guruhining tinglovchisi o'sha darslarni ham
+                    //   o'z jadvalida ko'radi (2026-11-30).
+                    || db.StaffGroupMembers.Any(m => m.GroupId == s.GroupId && m.UserId == user.Id)),
 
             // ★ Ikki shox — `GroupMembershipScope` dagi AYNI qoida
             //   (bu yerda `s.GroupId` USTUN bo'lgani uchun ifoda
@@ -1406,16 +1442,26 @@ public sealed class LiveSessionService(
     /// </summary>
     private async Task EnqueueSessionStartedAsync(LiveSession session, CancellationToken ct)
     {
-        var recipients = await db.GroupMembers
-            .AsNoTracking()
-            .Where(m => m.Status == MemberStatus.Active
-                && (m.GroupId == session.GroupId
-                    || (m.Group!.CuratorGroupId == session.GroupId))
-                && m.Student!.IsActive
-                && m.Student.TelegramId != null)
-            .Select(m => new { m.StudentId, TelegramId = m.Student!.TelegramId!.Value })
-            .Distinct()
-            .ToListAsync(ct);
+        // ★ USTOZLAR DARSI (2026-11-30): xabar tinglovchi xodimlarga.
+        var recipients = session.Group is { IsStaffGroup: true }
+            ? await db.StaffGroupMembers
+                .AsNoTracking()
+                .Where(m => m.GroupId == session.GroupId
+                    && m.User!.IsActive
+                    && m.User.TelegramId != null)
+                .Select(m => new { StudentId = m.UserId, TelegramId = m.User!.TelegramId!.Value })
+                .Distinct()
+                .ToListAsync(ct)
+            : await db.GroupMembers
+                .AsNoTracking()
+                .Where(m => m.Status == MemberStatus.Active
+                    && (m.GroupId == session.GroupId
+                        || (m.Group!.CuratorGroupId == session.GroupId))
+                    && m.Student!.IsActive
+                    && m.Student.TelegramId != null)
+                .Select(m => new { m.StudentId, TelegramId = m.Student!.TelegramId!.Value })
+                .Distinct()
+                .ToListAsync(ct);
 
         if (recipients.Count == 0) return;
 
@@ -1467,7 +1513,10 @@ public sealed class LiveSessionService(
         //   joyda pozitsiyani almashtirib yuborish JIMGINA xato beradi
         //   (`GroupService.Map` dagi AYNI ehtiyot chorasi).
         StudentCount: studentCount,
-        OnlineCount: onlineCount);
+        OnlineCount: onlineCount,
+
+        // Ustozlar guruhi darsi (2026-11-30): xonada ustoz/kurator tinglovchi.
+        IsStaffLesson: s.Group?.IsStaffGroup ?? false);
 
     /// <summary>
     /// Guruhdagi FAOL o'quvchilar sonini darslar bo'yicha bir so'rovda

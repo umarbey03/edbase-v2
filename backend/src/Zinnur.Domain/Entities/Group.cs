@@ -274,10 +274,16 @@ public class Group : BaseEntity
 
     public ICollection<GroupMember> Members { get; set; } = new List<GroupMember>();
 
+    /// <summary>Ustozlar guruhining tinglovchilari (ustoz va kuratorlar).</summary>
+    public ICollection<StaffGroupMember> StaffMembers { get; set; } = new List<StaffGroupMember>();
+
     // ---------------------------------------------------------------- hisoblanuvchi
 
     /// <summary>Kurator guruhimi — dars turi va hostni shu belgilaydi.</summary>
     public bool IsCuratorGroup => Type == GroupType.Curator;
+
+    /// <summary>Ustozlar guruhi — metodist ustoz va kuratorlarga dars o'tadi.</summary>
+    public bool IsStaffGroup => Type == GroupType.Staff;
 
     /// <summary>Bu guruh darslarini kim o'tadi.</summary>
     public long? HostId => IsCuratorGroup ? AssistantId : TeacherId;
@@ -331,6 +337,14 @@ public class Group : BaseEntity
         // Kurator guruhida ustoz emas, KURATOR mas'ul
         if (IsCuratorGroup && AssistantId is null)
             throw new DomainException("Kurator guruhi uchun kurator (yordamchi) biriktirilishi shart.");
+
+        // Ustozlar guruhida darsni METODIST o'tadi (`TeacherId`); kurator
+        // ham, kurator guruhiga bog'lanish ham ma'nosiz.
+        if (IsStaffGroup && TeacherId is null)
+            throw new DomainException("Ustozlar guruhi uchun metodist biriktirilishi shart.");
+
+        if (IsStaffGroup && (AssistantId is not null || CuratorGroupId is not null))
+            throw new DomainException("Ustozlar guruhiga kurator yoki kurator guruhi biriktirilmaydi.");
 
         // Kurator guruhi boshqa kurator guruhiga bog'lanmaydi (halqa bo'lmasin)
         if (IsCuratorGroup && CuratorGroupId is not null)

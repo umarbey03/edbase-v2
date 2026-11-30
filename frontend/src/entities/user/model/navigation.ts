@@ -139,6 +139,18 @@ const TEACHER_NAV: NavItem[] = [
   // "Savollar" olib tashlandi (2026-11-18): shaxsiy yozishmani faqat kurator olib boradi.
 ]
 
+/*
+  METODIST (2026-11-30): ustoz va kuratorlarga "Ustozlar guruhi" orqali dars
+  o'tadi, barcha darslarni kuzatadi, yozuvlarni ko'radi va tahlil yozadi.
+  Moliya, foydalanuvchilar va o'quvchi boshqaruvi bu menyuda YO'Q — server
+  ham ularni metodistga bermaydi.
+*/
+const METHODIST_NAV: NavItem[] = [
+  { routeName: 'teacher-sessions', label: 'Darslar', icon: 'calendar' },
+  { routeName: 'teacher-groups', label: 'Ustozlar guruhlari', icon: 'users' },
+  { routeName: 'manage-recordings', label: 'Yozuvlar va tahlil', icon: 'camera' },
+]
+
 /**
  * Kurator menyusi ustoznikidan FARQ QILADI — eski `teacher.html` dagi
  * `{% if user.role == 'assistant' %}` shartlari bo'yicha:
@@ -413,6 +425,7 @@ const SECTIONS_BY_ROLE: Record<UserRoleName, NavSection[]> = {
   Student: flat(STUDENT_NAV),
   Teacher: flat(TEACHER_NAV),
   Assistant: flat(ASSISTANT_NAV),
+  Methodist: flat(METHODIST_NAV),
 
   Academic: [
     academicSection(MANAGE_NAV),
@@ -456,6 +469,7 @@ const NAV_BY_ROLE: Record<UserRoleName, NavItem[]> = {
   Assistant: SECTIONS_BY_ROLE.Assistant.flatMap((s) => s.items),
   Academic: SECTIONS_BY_ROLE.Academic.flatMap((s) => s.items),
   Admin: SECTIONS_BY_ROLE.Admin.flatMap((s) => s.items),
+  Methodist: SECTIONS_BY_ROLE.Methodist.flatMap((s) => s.items),
 }
 
 /**
@@ -478,6 +492,7 @@ const HOME_BY_ROLE: Record<UserRoleName, string> = {
   */
   Academic: 'manage-groups',
   Admin: 'manage-groups',
+  Methodist: 'teacher-sessions',
 }
 
 /** Rol noma'lum bo'lsa (backend yangi rol qo'shsa) — eng kam huquqli ko'rinish. */

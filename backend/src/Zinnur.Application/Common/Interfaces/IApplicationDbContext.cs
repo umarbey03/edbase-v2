@@ -30,6 +30,9 @@ public interface IApplicationDbContext
     DbSet<ModuleLesson> ModuleLessons { get; }
     DbSet<Group> Groups { get; }
     DbSet<GroupMember> GroupMembers { get; }
+
+    /// <summary>Ustozlar guruhi tinglovchilari (2026-11-30).</summary>
+    DbSet<StaffGroupMember> StaffGroupMembers { get; }
     DbSet<LiveSession> LiveSessions { get; }
     DbSet<Attendance> Attendances { get; }
 

@@ -114,7 +114,7 @@ public sealed class GroupService(
 
         await EnsureCourseExistsAsync(request.CourseId, ct);
         await EnsureCategoryExistsAsync(request.CategoryId, ct);
-        await EnsureStaffAsync(request.TeacherId, request.AssistantId, ct);
+        await EnsureStaffAsync(request.TeacherId, request.AssistantId, request.Type, ct);
         await EnsureVideoStartLessonAsync(request.CourseId, request.VideoStartLessonId, ct);
 
         var group = new Group
@@ -205,7 +205,7 @@ public sealed class GroupService(
 
         await EnsureCourseExistsAsync(request.CourseId, ct);
         await EnsureCategoryExistsAsync(request.CategoryId, ct);
-        await EnsureStaffAsync(request.TeacherId, request.AssistantId, ct);
+        await EnsureStaffAsync(request.TeacherId, request.AssistantId, request.Type, ct);
         await EnsureCuratorLinkAsync(group, request.CuratorGroupId, ct);
 
         // ★★ VIDEO BOSHLANISH NUQTASI **YANGI** KURSGA QARAB TEKSHIRILADI.
@@ -401,6 +401,10 @@ public sealed class GroupService(
         // davomat va to'lov hisobotlariga tushib ketardi.
         if (student.Role != UserRole.Student)
             throw Invalid(nameof(request.StudentId), "Guruhga faqat 'Student' rolidagi foydalanuvchi qo'shiladi.");
+
+        // Ustozlar guruhining tinglovchilari alohida ro'yxatda (`StaffGroupMember`).
+        if (group.IsStaffGroup)
+            throw new ConflictException("Ustozlar guruhiga o'quvchi qo'shilmaydi — tinglovchilar bo'limidan ustoz yoki kurator qo'shing.");
 
         if (!student.IsActive)
             throw new ConflictException("Foydalanuvchi profili faol emas.");
@@ -1326,8 +1330,22 @@ public sealed class GroupService(
     /// Ustoz va kurator MAVJUD va O'QUVCHI EMAS ekanini tekshiradi
     /// (bitta so'rovda — ikki alohida so'rov shart emas).
     /// </summary>
-    private async Task EnsureStaffAsync(long? teacherId, long? assistantId, CancellationToken ct)
+    private async Task EnsureStaffAsync(
+        long? teacherId, long? assistantId, GroupType type, CancellationToken ct)
     {
+        // ★ USTOZLAR GURUHI (2026-11-30): darsni METODIST o'tadi.
+        if (type == GroupType.Staff && teacherId is { } methodistId)
+        {
+            var role = await db.Users.AsNoTracking()
+                .Where(u => u.Id == methodistId)
+                .Select(u => (UserRole?)u.Role)
+                .FirstOrDefaultAsync(ct)
+                ?? throw new NotFoundException(nameof(User), methodistId);
+
+            if (role != UserRole.Methodist)
+                throw Invalid(nameof(Group.TeacherId), "Ustozlar guruhiga faqat metodist biriktiriladi.");
+        }
+
         var ids = new List<long>(2);
 
         if (teacherId is { } teacher) ids.Add(teacher);

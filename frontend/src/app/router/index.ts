@@ -26,6 +26,8 @@ const STUDENT: UserRoleName[] = ['Student']
 const STAFF: UserRoleName[] = ['Teacher', 'Assistant']
 const MANAGERS: UserRoleName[] = ['Academic', 'Admin']
 const STAFF_AND_MANAGERS: UserRoleName[] = ['Teacher', 'Assistant', 'Academic', 'Admin']
+/** Metodist (2026-11-30): darslar, o'z ustozlar guruhlari, yozuvlar va tahlil. */
+const WITH_METHODIST = (roles: UserRoleName[]): UserRoleName[] => [...roles, 'Methodist']
 /**
  * FAQAT admin. `MANAGERS` dan ATAYLAB alohida: barcha
  * `/api/v1/settings/*` yo'llari serverda `[Authorize(Roles = "Admin")]`
@@ -290,13 +292,13 @@ const routes: RouteRecordRaw[] = [
         path: 'ustoz',
         name: 'teacher-groups',
         component: () => import('@/pages/teacher/TeacherGroupsPage.vue'),
-        meta: { title: 'Guruhlarim', roles: STAFF },
+        meta: { title: 'Guruhlarim', roles: WITH_METHODIST(STAFF) },
       },
       {
         path: 'ustoz/darslar',
         name: 'teacher-sessions',
         component: () => import('@/pages/teacher/TeacherSessionsPage.vue'),
-        meta: { title: 'Darslarim', roles: STAFF },
+        meta: { title: 'Darslarim', roles: WITH_METHODIST(STAFF) },
       },
       {
         // Eski ustoz panelining "Bosh sahifa" bo'limi: bugungi va kelgusi darslar.
@@ -383,7 +385,7 @@ const routes: RouteRecordRaw[] = [
         path: 'ustoz/guruh/:groupId(\\d+)',
         name: 'teacher-group',
         component: () => import('@/pages/teacher/TeacherGroupPage.vue'),
-        meta: { title: 'Guruh', roles: STAFF_AND_MANAGERS },
+        meta: { title: 'Guruh', roles: WITH_METHODIST(STAFF_AND_MANAGERS) },
       },
 
       /* -------------------------- O'quv bo'limi / admin --------------------- */
@@ -431,7 +433,7 @@ const routes: RouteRecordRaw[] = [
         path: 'boshqaruv/yozuvlar',
         name: 'manage-recordings',
         component: () => import('@/pages/manage/ManageRecordingsPage.vue'),
-        meta: { title: 'Dars yozuvlari', roles: MANAGERS },
+        meta: { title: 'Dars yozuvlari', roles: WITH_METHODIST(MANAGERS) },
       },
       {
         /*

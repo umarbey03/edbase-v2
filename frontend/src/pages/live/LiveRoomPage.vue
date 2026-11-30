@@ -338,7 +338,15 @@ const absentMembers = computed(() => {
       turli mezonga tayansa, ular kelishmagan holatda tugma ko'rinib turib
       server xato qaytarardi.
 */
-const isStudent = computed(() => auth.role === 'Student')
+const isStudent = computed(
+  () =>
+    auth.role === 'Student' ||
+    // Ustozlar darsida tinglovchi ustoz/kurator o'quvchi o'rnida (2026-11-30) —
+    // server ham shu qoida bilan qo'l ko'tarishga ruxsat beradi (`LiveClassHub`).
+    (session.value?.isStaffLesson === true &&
+      session.value.isHost !== true &&
+      (auth.role === 'Teacher' || auth.role === 'Assistant')),
+)
 
 /*
   USTOZ TUGMALARI — ISHTIROKCHINING MIKROFON/KAMERASINI O'CHIRISH (2026-09-09).

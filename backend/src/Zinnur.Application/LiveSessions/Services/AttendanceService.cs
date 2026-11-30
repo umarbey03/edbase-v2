@@ -301,7 +301,8 @@ public sealed class AttendanceService(
                 a.LeftAt,
                 a.DurationSeconds,
                 a.IsExcused,
-                a.ExcuseReason))
+                a.ExcuseReason,
+                a.Segments))
             .ToListAsync(ct);
 
         // ★ A'ZOLIK FILTRI `LiveSessionService.LoadAndAuthorizeAsync` BILAN
@@ -313,10 +314,16 @@ public sealed class AttendanceService(
         //   qoida `GroupMembershipScope` da. Ilgari faqat to'g'ridan-to'g'ri
         //   a'zolik tekshirilardi va kurator darsining varag'i BO'SH
         //   chiqardi — kurator hech kimning davomatini belgilay olmasdi.
-        var members = await db.GroupMembers.AsNoTracking()
-            .Where(GroupMembershipScope.ActiveIn(session.GroupId))
-            .Select(m => new MemberRow(m.StudentId, m.Student!.FullName))
-            .ToListAsync(ct);
+        // ★ USTOZLAR DARSI (2026-11-30): varaqda tinglovchi xodimlar turadi.
+        var members = session.Group is { IsStaffGroup: true }
+            ? await db.StaffGroupMembers.AsNoTracking()
+                .Where(m => m.GroupId == session.GroupId)
+                .Select(m => new MemberRow(m.UserId, m.User!.FullName))
+                .ToListAsync(ct)
+            : await db.GroupMembers.AsNoTracking()
+                .Where(GroupMembershipScope.ActiveIn(session.GroupId))
+                .Select(m => new MemberRow(m.StudentId, m.Student!.FullName))
+                .ToListAsync(ct);
 
         var stamps = await db.AttendanceAudits.AsNoTracking()
             .Where(x => x.SessionId == session.Id)
@@ -380,7 +387,8 @@ public sealed class AttendanceService(
                 record.IsExcused,
                 record.ExcuseReason,
                 charge?.Amount,
-                charge?.NetAmount);
+                charge?.NetAmount,
+                record.Segments);
         }
 
         // Tartib ISM bo'yicha; `Ordinal` — madaniyatga bog'liq bo'lmagan,
@@ -481,7 +489,8 @@ public sealed class AttendanceService(
         if (actor.Role is UserRole.Admin or UserRole.Academic)
             return true;
 
-        if (actor.Role is not (UserRole.Teacher or UserRole.Assistant))
+        // Metodist — o'z ustozlar guruhining darsida (2026-11-30).
+        if (actor.Role is not (UserRole.Teacher or UserRole.Assistant or UserRole.Methodist))
             return false;
 
         // Darsni O'ZI o'tgan xodim (masalan o'rinbosar) — guruhga
@@ -581,7 +590,8 @@ public sealed class AttendanceService(
         DateTimeOffset? LeftAt,
         int DurationSeconds,
         bool IsExcused,
-        string? ExcuseReason);
+        string? ExcuseReason,
+        List<AttendanceSegment> Segments);
 
     private sealed record MemberRow(long StudentId, string FullName);
 

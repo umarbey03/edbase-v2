@@ -238,6 +238,33 @@ const measured = computed(() => {
   if (duration.length > 0) items.push({ label: 'Davomiyligi', value: duration })
   return items
 })
+
+/*
+  KIRISH-CHIQISH ORALIQLARI (2026-11-30): "darsning qaysi qismida bo'lgan".
+  Chiziq dars boshidan oxirgi ma'lum nuqtagacha cho'ziladi; har bo'lak —
+  xonada bo'lingan vaqt.
+*/
+const segments = computed(() => {
+  const list = props.cell?.row?.segments ?? []
+  if (list.length === 0 || props.cell === null) return []
+
+  const start = Math.min(new Date(props.cell.sessionStart).getTime(), new Date(list[0]!.joinedAt).getTime())
+  const ends = list.map((s) => (s.leftAt === null ? Date.now() : new Date(s.leftAt).getTime()))
+  const end = Math.max(...ends, start + 60_000)
+  const span = end - start
+
+  return list.map((segment, index) => {
+    const from = new Date(segment.joinedAt).getTime()
+    const to = ends[index]!
+    return {
+      key: segment.joinedAt,
+      label: `${formatTime(segment.joinedAt)} – ${segment.leftAt === null ? 'hozir' : formatTime(segment.leftAt)}`,
+      minutes: Math.max(1, Math.round((to - from) / 60_000)),
+      left: ((from - start) / span) * 100,
+      width: Math.max(1, ((to - from) / span) * 100),
+    }
+  })
+})
 </script>
 
 <template>
@@ -290,6 +317,37 @@ const measured = computed(() => {
             class="tabular-nums text-slate-200"
             v-text="item.value"
           />
+        </div>
+        <div
+          v-if="segments.length > 0"
+          class="py-2"
+        >
+          <dt class="text-slate-400">
+            Darsda bo‘lgan vaqtlari
+          </dt>
+          <dd class="mt-2">
+            <div
+              class="relative h-2 w-full overflow-hidden rounded-full bg-ink-800"
+              aria-hidden="true"
+            >
+              <span
+                v-for="segment in segments"
+                :key="segment.key"
+                class="absolute inset-y-0 rounded-full bg-brand-500"
+                :style="{ left: `${segment.left}%`, width: `${segment.width}%` }"
+              />
+            </div>
+            <ul class="mt-2 space-y-1">
+              <li
+                v-for="segment in segments"
+                :key="segment.key"
+                class="flex items-center justify-between tabular-nums text-slate-200"
+              >
+                <span>{{ segment.label }}</span>
+                <span class="text-xs text-slate-400">{{ segment.minutes }} daq</span>
+              </li>
+            </ul>
+          </dd>
         </div>
         <div class="flex items-start justify-between gap-3 py-2">
           <dt class="shrink-0 text-slate-400">

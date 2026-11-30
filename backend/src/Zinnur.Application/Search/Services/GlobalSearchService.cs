@@ -56,7 +56,8 @@ public sealed class GlobalSearchService(IApplicationDbContext db) : IGlobalSearc
         var take = limit * CandidateFactor;
 
         // Ustoz/kurator FAQAT o'z guruhlarini ko'radi (sabab interfeys izohida).
-        var restricted = role is UserRole.Teacher or UserRole.Assistant;
+        // Metodist ham (2026-11-30): u darslarni kuzatadi, o'quvchi kontaktlari unga kerak emas.
+        var restricted = role is UserRole.Teacher or UserRole.Assistant or UserRole.Methodist;
 
         var ownGroupIds = restricted
             ? await db.Groups.AsNoTracking()

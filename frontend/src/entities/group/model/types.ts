@@ -9,12 +9,14 @@ const GROUP_TYPE_LABELS: Record<GroupTypeName, string> = {
   Group: 'Guruh',
   Individual: 'Individual',
   Curator: 'Kurator guruhi',
+  Staff: 'Ustozlar guruhi',
 }
 
 const GROUP_TYPE_TONES: Record<GroupTypeName, GroupTone> = {
   Group: 'accent',
   Individual: 'neutral',
   Curator: 'assistant',
+  Staff: 'warning',
 }
 
 const MEMBER_STATUS_LABELS: Record<MemberStatusName, string> = {

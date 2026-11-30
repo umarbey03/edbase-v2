@@ -274,7 +274,7 @@ public sealed class SessionReviewService(
             .FirstOrDefaultAsync(ct)
             .ConfigureAwait(false);
 
-        if (role is UserRole.Academic or UserRole.Admin) return;
+        if (role is UserRole.Academic or UserRole.Admin or UserRole.Methodist) return;
 
         throw new ForbiddenException("Bu umumiy ko'rinishga faqat o'quv bo'limi va admin kira oladi.");
     }
@@ -328,7 +328,8 @@ public sealed class SessionReviewService(
             .ConfigureAwait(false)
             ?? throw new NotFoundException(nameof(LiveSession), sessionId);
 
-        var isManage = role is UserRole.Academic or UserRole.Admin;
+        // Metodist — tahlilchi (2026-11-30): o'quv bo'limi bilan bir xil huquq.
+        var isManage = role is UserRole.Academic or UserRole.Admin or UserRole.Methodist;
 
         // ── 3. YOZISH ────────────────────────────────────────────────────
         //
@@ -417,7 +418,7 @@ public sealed class SessionReviewService(
         review.Author?.FullName ?? "Noma'lum xodim",
 
         // ★ QULAYLIK BAYROG'I, RUXSAT EMAS (izoh: `SessionReviewDto`).
-        CanEdit: role is UserRole.Academic or UserRole.Admin,
+        CanEdit: role is UserRole.Academic or UserRole.Admin or UserRole.Methodist,
         review.CreatedAt,
         review.UpdatedAt,
         review.Scores

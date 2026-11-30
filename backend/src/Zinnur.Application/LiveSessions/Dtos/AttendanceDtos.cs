@@ -1,3 +1,4 @@
+using Zinnur.Domain.Entities;
 using Zinnur.Domain.Enums;
 
 namespace Zinnur.Application.LiveSessions.Dtos;
@@ -96,7 +97,8 @@ public sealed record AttendanceRowDto(
     bool IsExcused = false,
     string? ExcuseReason = null,
     decimal? LessonAmount = null,
-    decimal? LessonChargedAmount = null);
+    decimal? LessonChargedAmount = null,
+    IReadOnlyList<AttendanceSegment>? Segments = null);
 
 /// <summary>
 /// "Sababli" deb belgilash so'rovi (2026-08-16) — FAQAT Academic/Admin

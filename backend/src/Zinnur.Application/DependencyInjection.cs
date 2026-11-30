@@ -145,6 +145,7 @@ public static class DependencyInjection
         services.AddScoped<IStudentNoteService, StudentNoteService>();
 
         services.AddScoped<IGroupService, GroupService>();
+        services.AddScoped<Zinnur.Application.Groups.StaffMembers.IStaffGroupMemberService, Zinnur.Application.Groups.StaffMembers.StaffGroupMemberService>();
 
         // To'kilishlar hisoboti (2026-08-17) — a'zolik hodisalari jurnalini
         // FAQAT O'QIYDI; jurnalga `GroupService` yozadi.

@@ -94,14 +94,14 @@ public sealed class LiveSessionsController(
 
     /// <summary>Darsni boshlash (faqat host).</summary>
     [HttpPost("{id:long}/start")]
-    [Authorize(Roles = "Teacher,Assistant,Academic,Admin")]
+    [Authorize(Roles = "Teacher,Assistant,Methodist,Academic,Admin")]
     [ProducesResponseType<LiveSessionDto>(StatusCodes.Status200OK)]
     public async Task<ActionResult<LiveSessionDto>> Start(long id, CancellationToken ct) =>
         Ok(await sessions.StartAsync(id, CurrentUserId, ct));
 
     /// <summary>Darsni yakunlash (faqat host). Davomat ham yakunlanadi.</summary>
     [HttpPost("{id:long}/end")]
-    [Authorize(Roles = "Teacher,Assistant,Academic,Admin")]
+    [Authorize(Roles = "Teacher,Assistant,Methodist,Academic,Admin")]
     [ProducesResponseType<LiveSessionDto>(StatusCodes.Status200OK)]
     public async Task<ActionResult<LiveSessionDto>> End(long id, CancellationToken ct) =>
         Ok(await sessions.EndAsync(id, CurrentUserId, ct));
@@ -158,7 +158,7 @@ public sealed class LiveSessionsController(
     /// servis ichida. LiveKit rad etsa (o'quvchi xonadan chiqib ketgan) — 409.
     /// </summary>
     [HttpPost("{id:long}/participants/{userId:long}/mute")]
-    [Authorize(Roles = "Teacher,Assistant,Academic,Admin")]
+    [Authorize(Roles = "Teacher,Assistant,Methodist,Academic,Admin")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
@@ -175,7 +175,7 @@ public sealed class LiveSessionsController(
     /// "aynan shu dars" tekshiruvi servis ichida (mute bilan AYNI).
     /// </summary>
     [HttpPost("{id:long}/participants/{userId:long}/remove")]
-    [Authorize(Roles = "Teacher,Assistant,Academic,Admin")]
+    [Authorize(Roles = "Teacher,Assistant,Methodist,Academic,Admin")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -401,7 +401,7 @@ public sealed class LiveSessionsController(
     /// U o'z davomatini `GET /api/v1/progress/attendance` va kalendar
     /// orqali FAQAT KO'RADI.
     /// </summary>
-    private const string AttendanceRoles = "Teacher,Assistant,Academic,Admin";
+    private const string AttendanceRoles = "Teacher,Assistant,Methodist,Academic,Admin";
 
     /// <summary>
     /// Darslar jadvalining standart sahifa hajmi — frontend jadvali bilan

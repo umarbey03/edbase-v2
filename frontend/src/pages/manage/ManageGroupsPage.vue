@@ -233,6 +233,9 @@ function openDetail(groupId: number): void {
         <option value="Curator">
           Kurator guruhi
         </option>
+        <option value="Staff">
+          Ustozlar guruhi
+        </option>
       </select>
       <select
         v-model="activeFilter"

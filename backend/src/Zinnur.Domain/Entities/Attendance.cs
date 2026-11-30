@@ -45,6 +45,19 @@ public class Attendance : BaseEntity
     public bool IsManual { get; set; }
 
     /// <summary>
+    /// Kirish-chiqish oraliqlari (2026-11-30): darsning QAYSI qismida
+    /// bo'lgani. <see cref="DurationSeconds"/> faqat jami vaqtni aytardi.
+    /// Bazada <c>jsonb</c>.
+    /// </summary>
+    public List<AttendanceSegment> Segments { get; set; } = [];
+
+    /// <summary>Qisqa uzilish (qayta ulanish) alohida oraliq bo'lib ko'rinmasin.</summary>
+    public static readonly TimeSpan SegmentMergeGap = TimeSpan.FromSeconds(45);
+
+    /// <summary>Ulanishi tinimsiz uziladigan qurilma qatorni cheksiz kattalashtirmasin.</summary>
+    public const int MaxSegments = 60;
+
+    /// <summary>
     /// Qo'lda tuzatish SABABI — "interneti uzildi", "kasal", "kechikib
     /// keldi". Faqat <see cref="IsManual"/> bo'lganda ma'noli.
     ///
@@ -144,6 +157,8 @@ public class Attendance : BaseEntity
         if (LastJoinAt is { } open && now > open)
             DurationSeconds += (int)(now - open).TotalSeconds;
 
+        OpenSegment(now);
+
         FirstJoinAt ??= now;      // tarix — o'zgarmaydi
         LastJoinAt = now;         // joriy seans boshlanishi
         LeftAt = null;
@@ -169,6 +184,8 @@ public class Attendance : BaseEntity
         if (LastJoinAt is { } joined && now > joined)
             DurationSeconds += (int)(now - joined).TotalSeconds;
 
+        CloseSegment(now);
+
         LastJoinAt = null;        // seans yopildi — ikki marta qo'shilmaydi
         LeftAt = now;
         UpdatedAt = now;
@@ -191,4 +208,38 @@ public class Attendance : BaseEntity
 
         UpdatedAt = now;
     }
+
+    private void OpenSegment(DateTimeOffset now)
+    {
+        if (Segments.Count > 0)
+        {
+            var last = Segments[^1];
+
+            // Ochiq oraliq bor (ikkinchi tab / uzilish xabarisiz qayta ulanish) —
+            // odam xonadan chiqmagan, oraliq davom etadi.
+            if (last.LeftAt is null) return;
+
+            // Qisqa uzilish — o'sha oraliqning davomi.
+            if (now - last.LeftAt.Value <= SegmentMergeGap || Segments.Count >= MaxSegments)
+            {
+                Segments[^1] = last with { LeftAt = null };
+                Segments = [.. Segments];
+                return;
+            }
+        }
+
+        Segments = [.. Segments, new AttendanceSegment(now, null)];
+    }
+
+    private void CloseSegment(DateTimeOffset now)
+    {
+        if (Segments.Count == 0 || Segments[^1].LeftAt is not null) return;
+
+        var last = Segments[^1];
+        Segments[^1] = last with { LeftAt = now < last.JoinedAt ? last.JoinedAt : now };
+        Segments = [.. Segments];
+    }
 }
+
+/// <summary>Darsda bo'lingan bitta oraliq. <see cref="LeftAt"/> <c>null</c> — hozir xonada.</summary>
+public sealed record AttendanceSegment(DateTimeOffset JoinedAt, DateTimeOffset? LeftAt);
