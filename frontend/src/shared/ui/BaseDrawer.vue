@@ -40,8 +40,13 @@ const props = withDefaults(
      * chaqiruvchi mantiq orqali (u yerda `useConfirm` bilan so'raladi).
      */
     persistent?: boolean
+    /**
+     * Deyarli BUTUN ekran (2026-11-30, tahlil ish maydoni): video + forma
+     * yonma-yon turadi, 1240px chegarasida video juda kichrayib qolardi.
+     */
+    full?: boolean
   }>(),
-  { subtitle: '', persistent: false },
+  { subtitle: '', persistent: false, full: false },
 )
 
 const emit = defineEmits<{ close: [] }>()
@@ -114,7 +119,8 @@ function onBackdrop(): void {
         -->
         <div
           ref="panel"
-          class="flex h-dvh w-full animate-drawer-in flex-col overflow-hidden bg-ink-900 shadow-lg sm:w-[92vw] lg:w-[85vw] lg:max-w-[1240px] sm:border-l sm:border-line"
+          class="flex h-dvh w-full animate-drawer-in flex-col overflow-hidden bg-ink-900 shadow-lg sm:border-l sm:border-line"
+          :class="props.full ? 'sm:w-[96vw] lg:max-w-[1800px]' : 'sm:w-[92vw] lg:w-[85vw] lg:max-w-[1240px]'"
           role="dialog"
           aria-modal="true"
           :aria-labelledby="titleId"
