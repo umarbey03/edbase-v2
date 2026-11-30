@@ -163,7 +163,13 @@ public sealed class ScheduleService(
         var host = group.HostId;
         var changed = 0;
 
-        foreach (var session in await LoadFutureScheduledAsync(group.Id, ct))
+        // ★ "HALI OCHILMAGAN" — "VAQTI KELMAGAN" EMAS (2026-11-30). Ustoz
+        //   11:30:33 da almashtirildi, 11:30:00 dagi dars esa hali ochilmagan
+        //   edi — u `ScheduledStart > now` filtridan tushib qoldi va eski
+        //   ustozda qoldi: yangi ustoz darsni ocha olmadi, kuzatuvchi bo'lib
+        //   kirdi (ichki guruhlar ham, boshqaruv ham yo'q). Endi tugash
+        //   vaqti o'tmagan har qanday ochilmagan dars yangilanadi.
+        foreach (var session in await LoadNotStartedAsync(group.Id, ct))
         {
             if (session.HostId == host) continue;
 
@@ -299,6 +305,22 @@ public sealed class ScheduleService(
             .Where(s => s.GroupId == groupId
                      && s.Status == SessionStatus.Scheduled
                      && s.ScheduledStart > now)
+            .ToListAsync(ct);
+    }
+
+    /// <summary>
+    /// Hali ochilmagan va vaqti tugamagan darslar — shu jumladan boshlanish
+    /// vaqti kelib qolgan, lekin ustoz hali "Boshlash" ni bosmagani.
+    /// </summary>
+    private async Task<List<LiveSession>> LoadNotStartedAsync(long groupId, CancellationToken ct)
+    {
+        var now = clock.GetUtcNow();
+
+        return await db.LiveSessions
+            .AsTracking()
+            .Where(s => s.GroupId == groupId
+                     && s.Status == SessionStatus.Scheduled
+                     && s.ScheduledEnd > now)
             .ToListAsync(ct);
     }
 
