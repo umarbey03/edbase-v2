@@ -302,8 +302,21 @@ const breakoutMonitor = useBreakoutMonitor(sessionId, breakoutRoomNumbers, canMa
 const breakoutHelpCount = computed(
   () => (breakoutState.value?.rooms ?? []).filter((room) => room.helpRequested).length,
 )
-const onlineStudentCount = computed(
-  () => participants.value.filter((entry) => entry.role === 'Student').length,
+/*
+  🔴 USTOZLAR DARSIDA "GURUHLARGA BO'LISH" O'CHIQ TURARDI (2026-12-01).
+  "Demo dars" (ustozlar guruhi)da tinglovchilar ustoz va kuratorlar — ularning
+  roli `Student` emas, shuning uchun son 0 chiqib tugma bosilmasdi. Server
+  (`BreakoutService.IsParticipant`) ustozlar darsida guruh a'zolarini bo'ladi;
+  bu yerda ham hostdan boshqa ustoz/kuratorlar sanaladi. Aniq ro'yxatni server
+  tekshiradi.
+*/
+const onlineStudentCount = computed(() =>
+  session.value?.isStaffLesson === true
+    ? participants.value.filter(
+      (entry) =>
+        entry.userId !== auth.userId && (entry.role === 'Teacher' || entry.role === 'Assistant'),
+    ).length
+    : participants.value.filter((entry) => entry.role === 'Student').length,
 )
 const showStudentBreakoutBanner = computed(
   () => breakouts.active.value && breakoutState.value !== null && !breakoutState.value.canManage && isStudent.value,
