@@ -574,6 +574,43 @@ public sealed class LiveSessionService(
 
     /// <summary>
     /// ════════════════════════════════════════════════════════════════════
+    /// TASODIFAN YAKUNLANGAN DARSNI QAYTA OCHISH (2026-12-01)
+    /// ════════════════════════════════════════════════════════════════════
+    ///
+    /// Holat: host telefonda "Yakunlash" ni xato bosdi, tinglovchilar esa
+    /// darsni "yakunlangan" deb ko'rib kira olmadi. Endi host 5 daqiqa
+    /// ichida darsni qaytaradi.
+    ///
+    /// ★ PULGA TEGILMAYDI: yakunlashda yozilgan to'lov/oylik qatorlari
+    ///   joyida qoladi; dars qayta yakunlanganda `AccrueForSessionAsync`
+    ///   muvofiqlashtiradi va farq bo'lmagani uchun hech narsa o'zgarmaydi.
+    /// ★ DAVOMAT: yakuniy holat qayta yakunlashda qayta hisoblanadi —
+    ///   qayta kirganlarning oraliqlari davom etadi.
+    /// ★ YOZUV: avvalgi yozuv yopilgan bo'lishi mumkin, shuning uchun
+    ///   navbatga qayta qo'yiladi (faol yozuv bo'lsa — no-op).
+    /// ★ XABAR: "dars boshlandi" Telegram'ga QAYTA ketadi — chiqib ketgan
+    ///   tinglovchi dars davom etayotganini aynan shundan biladi.
+    /// </summary>
+    public async Task<LiveSessionDto> ReopenAsync(long sessionId, long userId, CancellationToken ct = default)
+    {
+        var (session, user) = await LoadAndAuthorizeAsync(sessionId, userId, ct, tracking: true);
+
+        if (!CanManage(session, user))
+            throw new ForbiddenException("Faqat dars hosti darsni qayta ocha oladi.");
+
+        session.Reopen(clock.GetUtcNow());
+
+        await autoRecording.EnqueueAsync(session, ct);
+        await EnqueueSessionStartedAsync(session, ct);
+        await db.SaveChangesAsync(ct);
+
+        await notifier.SessionStartedAsync(session.Id, ct);
+
+        return Map(session, isHost: true, await ResolveHostNameAsync(session, ct));
+    }
+
+    /// <summary>
+    /// ════════════════════════════════════════════════════════════════════
     /// DARS TUGAGACH LIVEKIT XONASINI YOPISH (2026-10-31)
     /// ════════════════════════════════════════════════════════════════════
     ///
@@ -708,9 +745,12 @@ public sealed class LiveSessionService(
         var host = IsHost(session, user);
         var observer = IsObserver(session, user);
 
-        // Kuzatuvchi rejalashtirilgan xonani ham kuzata oladi (efirga
-        // chiqmaydi), lekin yakunlangan darsni qayta ochmaydi.
-        if (observer && session.Status is SessionStatus.Ended or SessionStatus.Cancelled)
+        // ★ YAKUNLANGAN DARSGA HECH KIM KIRMAYDI — HOST HAM (2026-12-01).
+        //   Ilgari host yakunlangan xonaga qayta kira olardi va "dars
+        //   ketyapti" deb bo'sh xonada kutib qolardi, tinglovchilar esa
+        //   darsni yakunlangan deb ko'rardi. Xato yakunlangan bo'lsa —
+        //   host uni `ReopenAsync` bilan qayta ochadi.
+        if (session.Status is SessionStatus.Ended or SessionStatus.Cancelled)
             throw new ConflictException("Dars yakunlangan.");
 
         // O'quvchi faqat dars BOSHLANGANDAN keyin kira oladi
@@ -718,9 +758,6 @@ public sealed class LiveSessionService(
         {
             if (session.Status == SessionStatus.Scheduled)
                 throw new ConflictException("Dars hali boshlanmagan — ustoz boshlaganda kira olasiz.");
-
-            if (session.Status is SessionStatus.Ended or SessionStatus.Cancelled)
-                throw new ConflictException("Dars yakunlangan.");
         }
 
         // ★ QARZDORLIK DARVOZASI (FAZA 4.3) — AYNAN SHU YERDA.
@@ -1516,7 +1553,8 @@ public sealed class LiveSessionService(
         OnlineCount: onlineCount,
 
         // Ustozlar guruhi darsi (2026-11-30): xonada ustoz/kurator tinglovchi.
-        IsStaffLesson: s.Group?.IsStaffGroup ?? false);
+        IsStaffLesson: s.Group?.IsStaffGroup ?? false,
+        ReopenableUntil: s.ReopenableUntil);
 
     /// <summary>
     /// Guruhdagi FAOL o'quvchilar sonini darslar bo'yicha bir so'rovda

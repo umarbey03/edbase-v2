@@ -58,7 +58,7 @@ export interface UseLiveHubOptions {
   /** `SessionEnded` kelganda chaqiriladi (video ulanishini ham yopish uchun). */
   onSessionEnded?: () => void
   /** `SessionStarted` kelganda chaqiriladi (erta kirgan o'quvchi videoga ulanadi). */
-  onSessionStarted?: () => void
+  onSessionStarted?: (resumed: boolean) => void
   /** `BreakoutsChanged` kelganda chaqiriladi (ichki guruhlar holati yangilanadi). */
   onBreakoutsChanged?: () => void
 }
@@ -395,7 +395,11 @@ export function useLiveHub(options: UseLiveHubOptions): UseLiveHubResult {
     if (isRecord(payload) && typeof payload['sessionId'] === 'number') {
       if (payload['sessionId'] !== sessionId) return
     }
-    options.onSessionStarted?.()
+    // ★ QAYTA OCHILGAN DARS (2026-12-01): host xato yakunlagan darsni
+    //   qaytardi — "Dars yakunlandi" oynasi yopiladi va video qayta ulanadi.
+    const resumed = sessionEnded.value
+    sessionEnded.value = false
+    options.onSessionStarted?.(resumed)
   }
 
   function handleBreakoutsChanged(payload: unknown): void {

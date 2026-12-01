@@ -55,6 +55,12 @@ public interface ILiveSessionService
     Task<LiveSessionDto> EndAsync(long sessionId, long userId, CancellationToken ct = default);
 
     /// <summary>
+    /// Tasodifan yakunlangan darsni qayta ochadi (faqat host, yakunlangandan
+    /// keyin <see cref="Domain.Entities.LiveSession.ReopenWindowMinutes"/> daqiqa ichida).
+    /// </summary>
+    Task<LiveSessionDto> ReopenAsync(long sessionId, long userId, CancellationToken ct = default);
+
+    /// <summary>
     /// Darsni qo'lda bekor qiladi (bayram, ustoz kasal va h.k.) — FAQAT
     /// Academic/Admin. Guruh jadvali avtomatik qayta tuziladi (izoh:
     /// <c>LiveSessionService.CancelAsync</c>).

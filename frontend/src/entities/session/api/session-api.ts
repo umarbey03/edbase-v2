@@ -69,6 +69,11 @@ export function endLiveSession(id: number): Promise<LiveSessionDto> {
   return http.post<LiveSessionDto>(`${BASE}/${id}/end`)
 }
 
+/** `POST /api/v1/live-sessions/{id}/reopen` — host, yakunlangandan keyin 5 daqiqa ichida (2026-12-01). */
+export function reopenLiveSession(id: number): Promise<LiveSessionDto> {
+  return http.post<LiveSessionDto>(`${BASE}/${id}/reopen`)
+}
+
 /**
  * `POST /api/v1/live-sessions/{id}/cancel` (2026-08-16) — FAQAT
  * Academic/Admin (loyiha egasi: "buni qo'lda o'quv va admin bo'limi
