@@ -275,6 +275,8 @@ export interface LiveSessionDto {
   onlineCount: number | null
   /** Ustozlar guruhi darsi (2026-11-30): xonada ustoz va kuratorlar tinglovchi. */
   isStaffLesson?: boolean
+  /** Tasodifan yakunlangan darsni qayta ochish muddati (2026-12-01); `null` — mumkin emas. */
+  reopenableUntil?: string | null
 }
 
 /**

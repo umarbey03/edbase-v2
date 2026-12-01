@@ -106,6 +106,13 @@ public sealed class LiveSessionsController(
     public async Task<ActionResult<LiveSessionDto>> End(long id, CancellationToken ct) =>
         Ok(await sessions.EndAsync(id, CurrentUserId, ct));
 
+    /// <summary>Tasodifan yakunlangan darsni qayta ochish (faqat host, 5 daqiqa ichida).</summary>
+    [HttpPost("{id:long}/reopen")]
+    [Authorize(Roles = "Teacher,Assistant,Methodist,Academic,Admin")]
+    [ProducesResponseType<LiveSessionDto>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<LiveSessionDto>> Reopen(long id, CancellationToken ct) =>
+        Ok(await sessions.ReopenAsync(id, CurrentUserId, ct));
+
     /// <summary>
     /// Darsni qo'lda bekor qilish (bayram, ustoz kasal va h.k.).
     ///

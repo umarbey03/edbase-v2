@@ -202,6 +202,37 @@ public class LiveSession : BaseEntity
         UpdatedAt = now;
     }
 
+    /// <summary>
+    /// Tasodifan yakunlangan darsni qayta ochish oynasi (2026-12-01).
+    ///
+    /// Sabab: metodist telefonda darsni boshlab, 9 soniyadan keyin xato bosib
+    /// yakunlab qo'ydi va tinglovchilar kira olmadi. Oyna QISQA: shu vaqtda
+    /// pul hisobi o'zgarmaydi (qayta yakunlashda muvofiqlashtirish no-op),
+    /// yozuv va davomat esa davom etadi.
+    /// </summary>
+    public const int ReopenWindowMinutes = 5;
+
+    /// <summary>Qayta ochish mumkin bo'lgan oxirgi lahza; mumkin bo'lmasa <c>null</c>.</summary>
+    public DateTimeOffset? ReopenableUntil =>
+        Status == SessionStatus.Ended && ActualEnd is { } end
+            ? end.AddMinutes(ReopenWindowMinutes)
+            : null;
+
+    /// <summary>Yakunlangan darsni yana jonli holatga qaytaradi (faqat oyna ichida).</summary>
+    public void Reopen(DateTimeOffset now)
+    {
+        if (Status != SessionStatus.Ended)
+            throw new DomainException("Faqat yakunlangan darsni qayta ochish mumkin.");
+
+        if (ReopenableUntil is not { } until || now > until)
+            throw new DomainException(
+                $"Darsni yakunlangandan keyin {ReopenWindowMinutes} daqiqa ichida qayta ochish mumkin.");
+
+        Status = SessionStatus.Live;
+        ActualEnd = null;
+        UpdatedAt = now;
+    }
+
     /// <summary>Darsni uzaytiradi. Haqiqatan qo'shilgan daqiqalarni qaytaradi.</summary>
     public int Extend(int minutes, DateTimeOffset now)
     {

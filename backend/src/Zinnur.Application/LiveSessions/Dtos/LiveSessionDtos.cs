@@ -48,7 +48,10 @@ public sealed record LiveSessionDto(
     string? HostName,
     int StudentCount,
     int? OnlineCount,
-    bool IsStaffLesson = false);
+    bool IsStaffLesson = false,
+    // Tasodifan yakunlangan darsni qayta ochish muddati (2026-12-01).
+    // `null` — qayta ochib bo'lmaydi (dars yakunlanmagan yoki oyna o'tgan).
+    DateTimeOffset? ReopenableUntil = null);
 
 /// <summary>
 /// KALENDAR uchun dars.

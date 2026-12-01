@@ -172,7 +172,7 @@ public sealed class LiveKitRoomControlClient(
         content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
         request.Content = content;
         request.Headers.Authorization =
-            new AuthenticationHeaderValue("Bearer", CreateAdminToken(keys, roomName));
+            new AuthenticationHeaderValue("Bearer", CreateAdminToken(keys, roomName, roomCreate: method == "DeleteRoom"));
 
         var client = httpClientFactory.CreateClient(HttpClientName);
 
@@ -277,10 +277,11 @@ public sealed class LiveKitRoomControlClient(
     }
 
     /// <summary>
-    /// HS256 JWT: <c>video: { roomAdmin: true, room }</c>. Grant kalitlari
+    /// HS256 JWT: <c>video: { roomAdmin: true, room }</c> (+ <c>roomCreate</c>
+    /// faqat <c>DeleteRoom</c> uchun). Grant kalitlari
     /// AYNAN camelCase (sabab: <c>LiveKitTokenService</c>).
     /// </summary>
-    private static string CreateAdminToken(LiveKitOptions keys, string roomName)
+    private static string CreateAdminToken(LiveKitOptions keys, string roomName, bool roomCreate)
     {
         var now = DateTimeOffset.UtcNow;
         var payload = new ArrayBufferWriter<byte>(initialCapacity: 256);
@@ -295,6 +296,13 @@ public sealed class LiveKitRoomControlClient(
 
             json.WriteStartObject("video");
             json.WriteBoolean("roomAdmin", true);
+
+            // 🔴 `DeleteRoom` FAQAT `roomCreate` bilan ishlaydi (LiveKit
+            //    RoomService qoidasi). Usiz server "permissions denied" (401)
+            //    qaytarardi va dars tugasa ham xona ochiq qolardi (2026-12-01).
+            if (roomCreate)
+                json.WriteBoolean("roomCreate", true);
+
             json.WriteString("room", roomName);
             json.WriteEndObject();
 

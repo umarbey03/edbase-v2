@@ -8,6 +8,7 @@ export {
   muteParticipant,
   postLiveClientEvents,
   removeParticipant,
+  reopenLiveSession,
   startLiveSession,
 } from './api/session-api'
 export type {

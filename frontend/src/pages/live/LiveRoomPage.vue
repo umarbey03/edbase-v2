@@ -10,6 +10,7 @@ import {
   fetchLiveSession,
   muteParticipant,
   removeParticipant,
+  reopenLiveSession,
   sessionTitle,
   startLiveSession,
 } from '@/entities/session'
@@ -154,8 +155,11 @@ const hub = useLiveHub({
     void leaveMedia()
   },
   // Holat yangilanadi; videoga ulanishni pastdagi `watch` qiladi (bitta joyda).
-  onSessionStarted: () => {
+  onSessionStarted: (resumed) => {
     void sessionQuery.refetch()
+    // Dars qayta ochildi — holat "Live" dan "Live" ga o'tadi, ya'ni pastdagi
+    // `watch` ishlamaydi; video shu yerda qayta ulanadi.
+    if (resumed) void connectMedia()
   },
   onBreakoutsChanged: () => {
     void breakouts.refresh()
@@ -259,7 +263,7 @@ const waitingForStart = computed(
 watch(
   () => session.value?.status,
   (status, previous) => {
-    if (status !== 'Live' || previous !== 'Scheduled') return
+    if (status !== 'Live' || (previous !== 'Scheduled' && previous !== 'Ended')) return
     if (mediaStatus.value === 'failed' || mediaStatus.value === 'idle' || mediaStatus.value === 'disconnected') {
       void connectMedia()
     }
@@ -710,6 +714,38 @@ async function runSessionAction(action: () => Promise<unknown>): Promise<void> {
 
 function handleStartSession(): void {
   void runSessionAction(() => startLiveSession(sessionId))
+}
+
+/* ==========================================================================
+   YAKUNLANGAN DARS VA QAYTA OCHISH (2026-12-01)
+   ==========================================================================
+
+   30-noyabr: metodist telefonda darsni boshlab, 9 soniyadan keyin xato
+   "Yakunlash" ni bosdi, keyin yakunlangan xonaga qayta kirib bo'sh xonada
+   kutib qoldi. Endi:
+     • sahifa ochilganda dars YAKUNLANGAN bo'lsa — darhol "Dars yakunlandi"
+       oynasi (hub xabarini kutmasdan);
+     • host 5 daqiqa ichida "Darsni qayta ochish" ni bosadi. */
+
+const endedView = computed(() => sessionEnded.value || session.value?.status === 'Ended')
+
+const reopenLeftMs = computed(() => {
+  const until = session.value?.reopenableUntil
+  if (until === null || until === undefined || session.value?.isHost !== true) return 0
+  return Math.max(0, Date.parse(until) - nowMs.value)
+})
+
+const reopenLeftText = computed(() => {
+  const total = Math.ceil(reopenLeftMs.value / 1000)
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`
+})
+
+async function handleReopenSession(): Promise<void> {
+  await runSessionAction(() => reopenLiveSession(sessionId))
+  if (session.value?.status !== 'Live') return
+  sessionEnded.value = false
+  void connectMedia()
+  void retryHub()
 }
 
 /**
@@ -1509,7 +1545,7 @@ onBeforeUnmount(() => {
 
     <!-- ========================= Dars yakunlandi ========================== -->
     <div
-      v-if="sessionEnded"
+      v-if="endedView"
       class="fixed inset-0 z-50 flex items-center justify-center bg-ink-950/90 px-6 backdrop-blur"
     >
       <div class="w-full max-w-sm rounded-2xl bg-ink-900 p-6 text-center ring-1 ring-inset ring-line">
@@ -1527,9 +1563,30 @@ onBeforeUnmount(() => {
         <p class="mt-1 text-sm text-slate-400">
           Qatnashganingiz uchun rahmat.
         </p>
+        <!-- Host xato yakunlagan bo'lsa — 5 daqiqa ichida qaytaradi. -->
+        <template v-if="reopenLeftMs > 0">
+          <BaseButton
+            class="mt-5"
+            block
+            :loading="actionBusy"
+            @click="handleReopenSession"
+          >
+            Darsni qayta ochish
+          </BaseButton>
+          <p class="mt-1.5 text-xs text-slate-400">
+            Xato yakunlagan bo‘lsangiz — yana {{ reopenLeftText }} ichida qaytarish mumkin.
+          </p>
+          <p
+            v-if="actionError !== null"
+            class="mt-2 text-xs text-rose-300"
+            role="alert"
+            v-text="actionError"
+          />
+        </template>
         <BaseButton
-          class="mt-5"
+          class="mt-3"
           block
+          :variant="reopenLeftMs > 0 ? 'secondary' : 'primary'"
           @click="router.push({ name: homeRoute })"
         >
           Darslarim ro‘yxatiga
