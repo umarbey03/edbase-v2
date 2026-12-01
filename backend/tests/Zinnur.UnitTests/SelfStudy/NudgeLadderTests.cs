@@ -133,7 +133,7 @@ public class NudgeTemplatesTests
         var message = NudgeTemplates.ForStudent(NudgeStage.Day1, 0, Ctx(needsWork: true));
 
         message.PlainBody.Should().Contain("keyingi dars ochiladi");
-        message.Title.Should().Be("Kurator izohi sizni kutyapti");
+        message.Title.Should().Be("Yordamchi ustoz izohi sizni kutyapti");
     }
 
     [Fact]

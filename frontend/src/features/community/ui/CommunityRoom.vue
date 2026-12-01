@@ -238,7 +238,7 @@ const accessError = computed(() => (accessQuery.error.value ? toUserMessage(acce
       v-if="access !== null && !access.canRead"
       icon="users"
       title="Hamjamiyat tez orada ochiladi"
-      text="Bu yerda barcha Mustaqil o‘quvchilar bilan fikr almashasiz. Hozircha savollaringizni kuratoringizga yozing."
+      text="Bu yerda barcha Mustaqil o‘quvchilar bilan fikr almashasiz. Hozircha savollaringizni yordamchi ustozingizga yozing."
     />
 
     <section
@@ -258,7 +258,7 @@ const accessError = computed(() => (accessQuery.error.value ? toUserMessage(acce
             Hamjamiyat
           </p>
           <p class="text-[11px] text-dim">
-            {{ access.memberCount }} ta Mustaqil o‘quvchi · kuratorlar kuzatib turadi
+            {{ access.memberCount }} ta Mustaqil o‘quvchi · yordamchi ustozlar kuzatib turadi
           </p>
         </div>
         <span
@@ -327,7 +327,7 @@ const accessError = computed(() => (accessQuery.error.value ? toUserMessage(acce
                 <span
                   v-if="row.message.authorKind === 'Staff'"
                   class="rounded bg-emerald-500/20 px-1 text-[9px] uppercase tracking-wide"
-                >kurator</span>
+                >yordamchi ustoz</span>
               </p>
 
               <!-- Javob berilgan xabar -->

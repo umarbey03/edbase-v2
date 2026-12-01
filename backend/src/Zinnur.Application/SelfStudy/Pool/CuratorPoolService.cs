@@ -98,10 +98,10 @@ public sealed class CuratorPoolService(
 
         var curator = await db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == request.CuratorId, ct);
         if (curator is null || !curator.IsActive || !CuratorRoles.Contains(curator.Role))
-            throw Invalid("curatorId", "Faqat faol kurator yoki ustoz qo'shiladi.");
+            throw Invalid("curatorId", "Faqat faol yordamchi ustoz yoki ustoz qo'shiladi.");
 
         if (await db.SelfStudyCuratorPoolMembers.AnyAsync(m => m.CuratorId == curator.Id, ct))
-            throw new ConflictException("Bu xodim allaqachon Mustaqil kuratorlari ro'yxatida.");
+            throw new ConflictException("Bu xodim allaqachon Mustaqil yordamchi ustozlari ro'yxatida.");
 
         try
         {
@@ -326,7 +326,7 @@ public sealed class CuratorPoolService(
             ?? throw new NotFoundException(nameof(User), actorId);
 
         if (!actor.IsActive || actor.Role is not (UserRole.Admin or UserRole.Academic))
-            throw new ForbiddenException("Kuratorlar ro'yxatini faqat o'quv bo'limi yoki administrator boshqaradi.");
+            throw new ForbiddenException("Yordamchi ustozlar ro'yxatini faqat o'quv bo'limi yoki administrator boshqaradi.");
 
         return actor;
     }
@@ -353,7 +353,7 @@ public sealed class CuratorPoolService(
 internal static partial class CuratorPoolLog
 {
     [LoggerMessage(EventId = 7410, Level = LogLevel.Information,
-        Message = "Mustaqil: {Assigned} ta o'quvchi kuratorga avtomatik biriktirildi, navbatda {Waiting} ta.")]
+        Message = "Mustaqil: {Assigned} ta o'quvchi yordamchi ustozga avtomatik biriktirildi, navbatda {Waiting} ta.")]
     internal static partial void Assigned(ILogger logger, int assigned, int waiting);
 
     [LoggerMessage(EventId = 7411, Level = LogLevel.Warning,

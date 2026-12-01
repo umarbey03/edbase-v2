@@ -303,8 +303,8 @@ export function changedFieldLabels(
     if (next.type !== prev.type) labels.push('Guruh turi')
     if (next.categoryId !== prev.categoryId) labels.push('Yo‘nalish (kategoriya)')
     if (next.teacherId !== prev.teacherId) labels.push('Ustoz')
-    if (next.assistantId !== prev.assistantId) labels.push('Kurator')
-    if (next.curatorGroupId !== prev.curatorGroupId) labels.push('Kurator guruhi')
+    if (next.assistantId !== prev.assistantId) labels.push('Yordamchi ustoz')
+    if (next.curatorGroupId !== prev.curatorGroupId) labels.push('Yordamchi ustoz guruhi')
     if (next.recordEnabled !== prev.recordEnabled) labels.push('Darslarni yozib olish')
     if (next.recordingsVisibleToStudents !== prev.recordingsVisibleToStudents) {
       labels.push('Yozuvlar o‘quvchilarga ochiq')

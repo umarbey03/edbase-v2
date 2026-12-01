@@ -303,7 +303,7 @@ public sealed class BookService(
         {
             throw new ForbiddenException(
                 "Kutubxonani faqat o'quv bo'limi xodimi yoki administrator "
-                + "o'zgartira oladi. Ustoz va kurator kitoblarni faqat ochadi.");
+                + "o'zgartira oladi. Ustoz va yordamchi ustoz kitoblarni faqat ochadi.");
         }
     }
 

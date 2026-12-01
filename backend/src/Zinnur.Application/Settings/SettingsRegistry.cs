@@ -1193,7 +1193,7 @@ public static class SettingsRegistry
                 + "ilova orqali TIKLAB BO'LMAYDI (loyihada \"soft delete\" yo'q; yagona "
                 + "zaxira — tungi `pg_dump`). O'chirish barcha guruhlarga tegishli, "
                 + "arxivlanganlariga ham. "
-                + "⚠️ Shaxsiy yozishmalar (kurator ↔ o'quvchi) va jonli dars chatiga "
+                + "⚠️ Shaxsiy yozishmalar (yordamchi ustoz ↔ o'quvchi) va jonli dars chatiga "
                 + "TEGILMAYDI — faqat guruhning doimiy chati tozalanadi.",
             Kind = SettingValueKind.Toggle,
             Source = SettingSource.Database,
@@ -1261,7 +1261,7 @@ public static class SettingsRegistry
             Group = SettingGroup.Chat,
             DisplayName = "O'quvchining kunlik ovozli xabari (ta)",
             Description =
-                "O'quvchi kuratoriga bir kunda (Toshkent vaqti, yarim tunda yangilanadi) "
+                "O'quvchi yordamchi ustoziga bir kunda (Toshkent vaqti, yarim tunda yangilanadi) "
                 + "shuncha ovozli xabar yubora oladi. Matn va rasm cheklanmaydi.",
             Kind = SettingValueKind.Number,
             Source = SettingSource.Database,
@@ -1281,7 +1281,7 @@ public static class SettingsRegistry
             DisplayName = "Mustaqil o'quvchilar hamjamiyati",
             Description =
                 "Obunasi faol barcha Mustaqil o'quvchilar uchun umumiy chat («Yordamchi» → «Hamjamiyat»). "
-                + "Kuratorlar moderator: xabarni o'chiradi, o'quvchini vaqtincha yozishdan to'xtatadi. "
+                + "Yordamchi ustozlar moderator: xabarni o'chiradi, o'quvchini vaqtincha yozishdan to'xtatadi. "
                 + "Telefon raqami va havolalar avtomatik bloklanadi. O'chiq paytda xonani faqat xodimlar ko'radi.",
             Kind = SettingValueKind.Toggle,
             Source = SettingSource.Database,
@@ -1504,7 +1504,7 @@ public static class SettingsRegistry
             DisplayName = "Mustaqil o'quvchilarga faolsizlik eslatmalari",
             Description =
                 "Mustaqil o'quvchi darsga kirmay qo'ysa, Telegram orqali eslatma boradi: 1- va 2-kuni "
-                + "yengil turtki, 3-kuni kuratorga «shaxsiy murojaat qiling» xabari, 5-kuni «nima "
+                + "yengil turtki, 3-kuni yordamchi ustozga «shaxsiy murojaat qiling» xabari, 5-kuni «nima "
                 + "xalaqit beryapti?» savoli (tugmalar bilan), 14-kuni oxirgi xabar. O'quvchi dars "
                 + "qilishi bilan zanjir to'xtaydi. Kuniga ko'pi bilan bitta xabar; o'quvchi "
                 + "eslatmalarni o'zi o'chira oladi.",

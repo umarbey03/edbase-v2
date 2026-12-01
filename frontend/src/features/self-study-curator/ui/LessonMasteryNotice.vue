@@ -44,7 +44,7 @@ const decision = computed(() => (query.data.value ?? []).find((m) => m.lessonId 
     />
     <div class="min-w-0 text-sm">
       <p class="font-semibold text-rose-100">
-        Kurator bu darsni qayta ishlashni so‘radi
+        Yordamchi ustoz bu darsni qayta ishlashni so‘radi
       </p>
       <p
         v-if="decision?.note"
@@ -52,7 +52,7 @@ const decision = computed(() => (query.data.value ?? []).find((m) => m.lessonId 
         v-text="decision.note"
       />
       <p class="mt-1 text-xs text-rose-200/80">
-        Tuzatib, vazifani qayta topshiring — kurator «o‘zlashtirdi» desa keyingi dars ochiladi.
+        Tuzatib, vazifani qayta topshiring — yordamchi ustoz «o‘zlashtirdi» desa keyingi dars ochiladi.
       </p>
     </div>
   </div>
@@ -67,7 +67,7 @@ const decision = computed(() => (query.data.value ?? []).find((m) => m.lessonId 
       class="shrink-0 text-emerald-300"
     />
     <span class="min-w-0">
-      Kurator: «yaxshi o‘zlashtirdingiz»<template v-if="decision !== null">
+      Yordamchi ustoz: «yaxshi o‘zlashtirdingiz»<template v-if="decision !== null">
         · {{ formatDate(decision.decidedAt) }}
       </template>
       <template v-if="decision?.note">
@@ -87,10 +87,10 @@ const decision = computed(() => (query.data.value ?? []).find((m) => m.lessonId 
     />
     <div class="min-w-0 text-sm">
       <p class="font-semibold text-sky-100">
-        Zo‘r! Testni 100% yechganingiz uchun bu dars kuratorni kutmasdan ochildi
+        Zo‘r! Testni 100% yechganingiz uchun bu dars yordamchi ustozni kutmasdan ochildi
       </p>
       <p class="mt-1 text-xs text-sky-200/80">
-        Kurator oldingi darsingizni ish vaqtida tekshiradi. Agar u «qayta ishlang» desa,
+        Yordamchi ustoz oldingi darsingizni ish vaqtida tekshiradi. Agar u «qayta ishlang» desa,
         avval o‘sha darsni tuzatasiz, keyin davom etasiz.
       </p>
     </div>

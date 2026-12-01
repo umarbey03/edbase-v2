@@ -225,7 +225,7 @@ public class GroupScheduleRuleTests
 
         var validate = () => group.ValidateScheduleRule();
 
-        validate.Should().Throw<DomainException>().WithMessage("*kurator (yordamchi)*");
+        validate.Should().Throw<DomainException>().WithMessage("*uchun yordamchi ustoz biriktirilishi shart*");
     }
 
     [Fact]
@@ -235,7 +235,7 @@ public class GroupScheduleRuleTests
 
         var validate = () => group.ValidateScheduleRule();
 
-        validate.Should().Throw<DomainException>().WithMessage("*kurator guruhiga bog'lanmaydi*");
+        validate.Should().Throw<DomainException>().WithMessage("*yordamchi ustoz guruhiga bog'lanmaydi*");
     }
 
     [Fact]

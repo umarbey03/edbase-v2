@@ -124,7 +124,7 @@ const courseFinished = computed(
           </div>
           <div class="flex gap-1.5">
             <dt class="shrink-0 text-slate-400">
-              Kurator:
+              Yordamchi ustoz:
             </dt>
             <dd
               class="min-w-0 truncate text-slate-200"

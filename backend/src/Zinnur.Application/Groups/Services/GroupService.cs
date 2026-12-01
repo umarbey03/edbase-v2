@@ -404,7 +404,7 @@ public sealed class GroupService(
 
         // Ustozlar guruhining tinglovchilari alohida ro'yxatda (`StaffGroupMember`).
         if (group.IsStaffGroup)
-            throw new ConflictException("Ustozlar guruhiga o'quvchi qo'shilmaydi — tinglovchilar bo'limidan ustoz yoki kurator qo'shing.");
+            throw new ConflictException("Ustozlar guruhiga o'quvchi qo'shilmaydi — tinglovchilar bo'limidan ustoz yoki yordamchi ustoz qo'shing.");
 
         if (!student.IsActive)
             throw new ConflictException("Foydalanuvchi profili faol emas.");
@@ -895,9 +895,9 @@ public sealed class GroupService(
         if (group.IsCuratorGroup)
         {
             throw new ConflictException(
-                "Kurator guruhiga o'quvchi to'g'ridan-to'g'ri qo'shilmaydi. "
+                "Yordamchi ustoz guruhiga o'quvchi to'g'ridan-to'g'ri qo'shilmaydi. "
                 + "Uning o'quvchilari bog'langan ustoz guruhlaridan keladi — "
-                + "ustoz guruhini shu kuratorga bog'lang.");
+                + "ustoz guruhini shu yordamchi ustozga bog'lang.");
         }
     }
 
@@ -1368,7 +1368,7 @@ public sealed class GroupService(
             if (user.Role == UserRole.Student)
             {
                 throw Invalid(nameof(Group.TeacherId),
-                    "Ustoz yoki kurator sifatida 'Student' rolidagi foydalanuvchi biriktirilmaydi.");
+                    "Ustoz yoki yordamchi ustoz sifatida 'Student' rolidagi foydalanuvchi biriktirilmaydi.");
             }
         }
     }
@@ -1403,8 +1403,8 @@ public sealed class GroupService(
         if (target.CuratorGroupId is not null)
         {
             throw new ConflictException(
-                "Zanjir bog'lanish taqiqlanadi: tanlangan kurator guruhi o'zi "
-                + "boshqa kurator guruhiga bog'langan.");
+                "Zanjir bog'lanish taqiqlanadi: tanlangan yordamchi ustoz guruhi o'zi "
+                + "boshqa yordamchi ustoz guruhiga bog'langan.");
         }
     }
 
@@ -1506,7 +1506,7 @@ public sealed class GroupService(
             [
                 role == GroupStaffRole.Teacher
                     ? $"Guruhga ustoz biriktirilmagan — uni {what} qilib tanlab bo'lmaydi."
-                    : $"Guruhga kurator biriktirilmagan — uni {what} qilib tanlab bo'lmaydi.",
+                    : $"Guruhga yordamchi ustoz biriktirilmagan — uni {what} qilib tanlab bo'lmaydi.",
             ];
         }
     }

@@ -335,7 +335,7 @@ const routes: RouteRecordRaw[] = [
         path: 'ustoz/kuratorlik',
         name: 'teacher-curator',
         component: () => import('@/pages/teacher/TeacherCuratorPage.vue'),
-        meta: { title: 'Kuratorlik', roles: STAFF },
+        meta: { title: 'Yordamchi ustoz', roles: STAFF },
       },
       {
         /*

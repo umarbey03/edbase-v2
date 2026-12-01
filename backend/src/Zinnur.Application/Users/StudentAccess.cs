@@ -138,7 +138,7 @@ internal static class StudentAccess
                 if (!await SharesGroupAsync(db, actor.Id, studentId, ct).ConfigureAwait(false))
                 {
                     throw new ForbiddenException(
-                        "Bu o'quvchi sizning guruhlaringizda yo'q. Ustoz va kurator "
+                        "Bu o'quvchi sizning guruhlaringizda yo'q. Ustoz va yordamchi ustoz "
                         + "faqat o'z guruhidagi o'quvchining profilini ko'radi.");
                 }
 

@@ -31,7 +31,7 @@ const curator = computed(() => query.data.value ?? null)
       />
     </span>
     <span class="min-w-0 flex-1">
-      <span class="block text-xs font-bold uppercase tracking-[1.4px] text-slate-400">Kuratoringiz</span>
+      <span class="block text-xs font-bold uppercase tracking-[1.4px] text-slate-400">Yordamchi ustozingiz</span>
       <span
         v-if="curator !== null"
         class="block truncate text-base font-bold text-slate-100"

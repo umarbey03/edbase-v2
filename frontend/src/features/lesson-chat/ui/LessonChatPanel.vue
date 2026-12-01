@@ -127,7 +127,7 @@ function submit(): void {
       v-if="!conversationsQuery.isPending.value && curator === null"
       class="rounded-xl border border-line bg-ink-900 px-3.5 py-3 text-xs text-slate-400"
     >
-      Sizga hali kurator biriktirilmagan.
+      Sizga hali yordamchi ustoz biriktirilmagan.
     </p>
 
     <template v-else>

@@ -375,7 +375,7 @@ public sealed class LessonAssetService(
         {
             throw new ForbiddenException(
                 "Dars fayllarini faqat o'quv bo'limi xodimi yoki administrator "
-                + "o'zgartira oladi. Ustoz va kurator ularni faqat ko'ra oladi.");
+                + "o'zgartira oladi. Ustoz va yordamchi ustoz ularni faqat ko'ra oladi.");
         }
     }
 

@@ -73,7 +73,7 @@ public sealed class SelfStudyCuratorService(
         if (inGroup)
         {
             throw new ConflictException(
-                "O'quvchi guruhda — uning kuratori guruh orqali belgilanadi.");
+                "O'quvchi guruhda — uning yordamchi ustozi guruh orqali belgilanadi.");
         }
 
         var hasSubscription = await db.SubscriptionPeriods.AsNoTracking()
@@ -82,14 +82,14 @@ public sealed class SelfStudyCuratorService(
         {
             throw Invalid(
                 "studentId",
-                "Kurator faqat Mustaqil o'quvchiga biriktiriladi — avval obuna bering.");
+                "Yordamchi ustoz faqat Mustaqil o'quvchiga biriktiriladi — avval obuna bering.");
         }
 
         await EnsureCuratorAsync(request.CuratorId, "curatorId", ct);
         if (request.BackupCuratorId is { } backupId)
         {
             if (backupId == request.CuratorId)
-                throw Invalid("backupCuratorId", "Zaxira kurator asosiy kuratordan boshqa odam bo'lishi kerak.");
+                throw Invalid("backupCuratorId", "Zaxira yordamchi ustoz asosiy yordamchi ustozdan boshqa odam bo'lishi kerak.");
             await EnsureCuratorAsync(backupId, "backupCuratorId", ct);
         }
 
@@ -123,7 +123,7 @@ public sealed class SelfStudyCuratorService(
             catch (DbUpdateException ex)
             {
                 throw new ConflictException(
-                    "Kurator shu paytning o'zida boshqa xodim tomonidan o'zgartirildi — sahifani yangilang.",
+                    "Yordamchi ustoz shu paytning o'zida boshqa xodim tomonidan o'zgartirildi — sahifani yangilang.",
                     ex);
             }
 
@@ -283,7 +283,7 @@ public sealed class SelfStudyCuratorService(
         var student = await db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == studentId, ct)
             ?? throw new NotFoundException(nameof(User), studentId);
         if (student.Role != UserRole.Student)
-            throw Invalid("studentId", "Kurator faqat o'quvchiga biriktiriladi.");
+            throw Invalid("studentId", "Yordamchi ustoz faqat o'quvchiga biriktiriladi.");
         return student;
     }
 
@@ -291,7 +291,7 @@ public sealed class SelfStudyCuratorService(
     {
         var user = await db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId, ct);
         if (user is null || !user.IsActive || !CuratorRoles.Contains(user.Role))
-            throw Invalid(field, "Kurator faol kurator yoki ustoz bo'lishi kerak.");
+            throw Invalid(field, "Yordamchi ustoz faol yordamchi ustoz yoki ustoz bo'lishi kerak.");
     }
 
     private async Task<User> EnsureManagerAsync(long actorId, CancellationToken ct)
@@ -300,7 +300,7 @@ public sealed class SelfStudyCuratorService(
             ?? throw new NotFoundException(nameof(User), actorId);
 
         if (!actor.IsActive || actor.Role is not (UserRole.Admin or UserRole.Academic))
-            throw new ForbiddenException("Kuratorni faqat o'quv bo'limi yoki administrator biriktiradi.");
+            throw new ForbiddenException("Yordamchi ustozni faqat o'quv bo'limi yoki administrator biriktiradi.");
 
         return actor;
     }

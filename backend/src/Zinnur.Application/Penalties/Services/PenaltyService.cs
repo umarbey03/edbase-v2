@@ -212,7 +212,7 @@ public sealed class PenaltyService(
         //    natijasi. O'quvchiga yoki adminga yozish ma'nosiz va u
         //    oylik tuzatmasiga aylanganda tushunarsiz yozuv qoldirardi.
         if (target.Role is not (UserRole.Teacher or UserRole.Assistant))
-            throw new ConflictException("Jarima faqat ustoz yoki kuratorga yoziladi.");
+            throw new ConflictException("Jarima faqat ustoz yoki yordamchi ustozga yoziladi.");
 
         PenaltyCategory? category = null;
 

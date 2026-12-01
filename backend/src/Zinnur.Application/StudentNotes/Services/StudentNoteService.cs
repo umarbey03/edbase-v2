@@ -123,7 +123,7 @@ public sealed class StudentNoteService(
         if (note.AuthorId != actorId)
         {
             throw new ForbiddenException(
-                "Bu izohni siz yozmagansiz. Ustoz va kurator faqat O'Z izohini "
+                "Bu izohni siz yozmagansiz. Ustoz va yordamchi ustoz faqat O'Z izohini "
                 + "tahrirlashi yoki o'chirishi mumkin.");
         }
 

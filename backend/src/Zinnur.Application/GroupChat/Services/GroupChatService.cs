@@ -872,7 +872,7 @@ public sealed class GroupChatService(
             // xona bo'lardi. Kurator bilan yozishma o'quvchining O'Z ustoz
             // guruhidagi `Curator` oqimida boradi.
             throw new ForbiddenException(
-                "Kurator guruhining alohida chati yo'q — kurator oqimi ustoz guruhi ichida.");
+                "Yordamchi ustoz guruhining alohida chati yo'q — yordamchi ustoz oqimi ustoz guruhi ichida.");
         }
 
         if (!group.IsActive)
@@ -891,7 +891,7 @@ public sealed class GroupChatService(
         if (!channels.Contains(channel))
         {
             throw new ForbiddenException(
-                "Bu kanalga ruxsatingiz yo'q: ustoz o'quvchining kuratorga "
+                "Bu kanalga ruxsatingiz yo'q: ustoz o'quvchining yordamchi ustozga "
                 + "atalgan savollarini ko'rmaydi (va aksincha).");
         }
 
@@ -1095,7 +1095,7 @@ public sealed class GroupChatService(
         {
             throw new ValidationException(Errors(
                 TypeField,
-                "Kurator guruhlarining alohida chati yo'q, shuning uchun ular bu "
+                "Yordamchi ustoz guruhlarining alohida chati yo'q, shuning uchun ular bu "
                 + "ro'yxatda umuman ko'rinmaydi. Faqat 'Group' yoki 'Individual' "
                 + "bo'yicha filtrlash mumkin."));
         }

@@ -31,8 +31,8 @@ const LOCK_MESSAGES: Record<string, string> = {
   PreviousIncomplete: "Avvalgi darsni to'liq tugating (video, vazifa va test)",
   NotInCourse: "Guruhingiz kursning boshqa qismidan boshlagan",
   SubscriptionExpired: "Obunangiz muddati tugagan — davom ettirish uchun obunani uzaytiring",
-  AwaitingReview: "Oldingi darsingizni kurator tekshirmoqda — «o'zlashtirdi» desa bu dars ochiladi. Maslahat: dars testini 100% yechsangiz, keyingi dars kuratorni kutmasdan ochiladi",
-  NeedsWork: "Kurator oldingi darsni qayta ishlashni so'radi — izohini o'qib, darsni qayta bajaring",
+  AwaitingReview: "Oldingi darsingizni yordamchi ustoz tekshirmoqda — «o'zlashtirdi» desa bu dars ochiladi. Maslahat: dars testini 100% yechsangiz, keyingi dars yordamchi ustozni kutmasdan ochiladi",
+  NeedsWork: "Yordamchi ustoz oldingi darsni qayta ishlashni so'radi — izohini o'qib, darsni qayta bajaring",
 }
 
 /** Eski ilovadagi `LOCK_SHORT` — dars qatorining o'ng chekkasidagi qisqa yorliq. */
@@ -41,7 +41,7 @@ const LOCK_SHORT: Record<string, string> = {
   PreviousIncomplete: 'Avvalgi dars',
   NotInCourse: 'Boshqa qism',
   SubscriptionExpired: 'Obuna tugagan',
-  AwaitingReview: 'Kurator tekshirmoqda',
+  AwaitingReview: 'Yordamchi ustoz tekshirmoqda',
   NeedsWork: 'Qayta ishlang',
 }
 

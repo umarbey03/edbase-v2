@@ -62,7 +62,7 @@ public sealed class StaffGroupMemberService(IApplicationDbContext db, TimeProvid
             ?? throw new NotFoundException(nameof(User), request.UserId);
 
         if (user.Role is not (UserRole.Teacher or UserRole.Assistant))
-            throw new ConflictException("Ustozlar guruhiga faqat ustoz yoki kurator qo'shiladi.");
+            throw new ConflictException("Ustozlar guruhiga faqat ustoz yoki yordamchi ustoz qo'shiladi.");
 
         if (!user.IsActive)
             throw new ConflictException("Foydalanuvchi profili faol emas.");

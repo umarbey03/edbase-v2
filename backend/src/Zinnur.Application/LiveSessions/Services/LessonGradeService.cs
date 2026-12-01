@@ -311,7 +311,7 @@ public sealed class LessonGradeService(
         if (!CanManage(actor, session))
         {
             throw new ForbiddenException(
-                "Bahoni faqat guruh ustozi, kuratori yoki o'quv bo'limi qo'ya oladi.");
+                "Bahoni faqat guruh ustozi, yordamchi ustozi yoki o'quv bo'limi qo'ya oladi.");
         }
 
         return session;

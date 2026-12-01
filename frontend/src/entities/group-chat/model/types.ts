@@ -59,7 +59,7 @@ export const GROUP_CHAT_PAGE_SIZE = 50
  */
 const CHANNEL_LABELS: Record<GroupChatChannelName, string> = {
   Teacher: 'Ustoz chati',
-  Curator: 'Kurator chati',
+  Curator: 'Yordamchi ustoz chati',
 }
 
 export function channelLabel(channel: string): string {

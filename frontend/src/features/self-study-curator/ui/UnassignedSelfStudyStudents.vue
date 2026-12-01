@@ -42,7 +42,7 @@ const assign = useMutation({
   mutationFn: (studentId: number) =>
     assignStudentCurator(studentId, { curatorId: picked[studentId] as number, backupCuratorId: null }),
   onSuccess: () => {
-    showToast('Kurator biriktirildi', 'success')
+    showToast('Yordamchi ustoz biriktirildi', 'success')
     void queryClient.invalidateQueries({ queryKey: SELF_STUDY_CURATOR_KEYS.all })
   },
   onError: (error) => showToast(toUserMessage(error), 'error'),
@@ -57,7 +57,7 @@ const assign = useMutation({
         :size="15"
         :class="rows.length > 0 ? 'text-amber-300' : 'text-slate-500'"
       />
-      Kuratorsiz o‘quvchilar
+      Yordamchi ustozsiz o‘quvchilar
       <span
         v-if="rows.length > 0"
         class="rounded-full bg-amber-500/15 px-2 py-0.5 text-xs text-amber-200"
@@ -70,8 +70,8 @@ const assign = useMutation({
       :empty="listQuery.isSuccess.value && rows.length === 0"
       :retrying="listQuery.isFetching.value"
       empty-icon="user-check"
-      empty-title="Hammasiga kurator biriktirilgan"
-      empty-text="Faol obunali har bir Mustaqil o‘quvchining kuratori bor."
+      empty-title="Hammasiga yordamchi ustoz biriktirilgan"
+      empty-text="Faol obunali har bir Mustaqil o‘quvchining yordamchi ustozi bor."
       @retry="listQuery.refetch()"
     />
 
@@ -91,13 +91,13 @@ const assign = useMutation({
         <select
           v-model="picked[row.studentId]"
           class="min-w-[14rem] rounded-lg bg-ink-800 px-3 py-2 text-sm text-slate-100 ring-1 ring-inset ring-line"
-          :aria-label="`${row.fullName} uchun kurator`"
+          :aria-label="`${row.fullName} uchun yordamchi ustoz`"
         >
           <option
             :value="undefined"
             disabled
           >
-            Kurator tanlang
+            Yordamchi ustoz tanlang
           </option>
           <option
             v-for="c in candidates"

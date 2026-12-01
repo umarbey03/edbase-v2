@@ -24,7 +24,7 @@ const studentTotal = computed(() =>
 )
 
 function roleInGroupLabel(role: ProfileTaughtGroupDto['roleInGroup']): string {
-  return role === 'Assistant' ? 'Kurator' : 'Ustoz'
+  return role === 'Assistant' ? 'Yordamchi ustoz' : 'Ustoz'
 }
 </script>
 
@@ -44,7 +44,7 @@ function roleInGroupLabel(role: ProfileTaughtGroupDto['roleInGroup']): string {
       class="rounded-xl border border-line bg-ink-800 p-3 text-xs leading-relaxed text-slate-400"
     >
       Hozircha birorta guruhga biriktirilmagan. Guruh kartasida ustoz yoki
-      kurator sifatida tanlang.
+      yordamchi ustoz sifatida tanlang.
     </p>
 
     <ul

@@ -572,7 +572,7 @@ const segments = computed(() => {
                 type="checkbox"
                 class="size-4 accent-brand-500"
               >
-              Ustoz/kurator ham haq olmasin
+              Ustoz/yordamchi ustoz ham haq olmasin
             </label>
 
             <label

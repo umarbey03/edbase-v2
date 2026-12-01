@@ -1053,7 +1053,7 @@ public sealed class DirectMessageService(
             var responders = await curators.ResolveRespondersAsync(user.Id, ct);
 
             if (responders.Count == 0)
-                throw new NotFoundException("Kurator", peerId);
+                throw new NotFoundException("Yordamchi ustoz", peerId);
 
             var peerStaff = responders.FirstOrDefault(u => u.Id == peerId)
                 ?? throw new ForbiddenException("Bu suhbatga ruxsatingiz yo'q.");

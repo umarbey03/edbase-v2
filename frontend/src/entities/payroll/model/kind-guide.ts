@@ -188,7 +188,7 @@ const GUIDE: Record<PayrollRuleKindName, PayrollKindGuideEntry> = {
     formula: 'Summa × (faol o‘quvchilar ulushlari yig‘indisi)',
     example: [
       'Stavka: 100 000 so‘m / faol o‘quvchi.',
-      'Kuratorda 3 ta faol o‘quvchi. Bittasi 20-sentabrda qo‘shilgan → koeffitsienti 50%.',
+      'Yordamchi ustozda 3 ta faol o‘quvchi. Bittasi 20-sentabrda qo‘shilgan → koeffitsienti 50%.',
       'Ulushlar: 1 + 1 + 0.5 = 2.5',
       '100 000 × 2.5 = 250 000 so‘m',
       'Natija: 250 000 so‘m',

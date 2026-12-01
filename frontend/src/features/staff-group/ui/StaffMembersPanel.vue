@@ -88,7 +88,7 @@ async function remove(userId: number, name: string): Promise<void> {
 <template>
   <BaseCard
     title="Tinglovchilar"
-    :subtitle="`${members.length} ta ustoz va kurator`"
+    :subtitle="`${members.length} ta ustoz va yordamchi ustoz`"
   >
     <template
       v-if="canManage"
@@ -120,8 +120,8 @@ async function remove(userId: number, name: string): Promise<void> {
         <input
           v-model="search"
           class="zn-input pl-8"
-          placeholder="Ustoz yoki kurator ismi"
-          aria-label="Ustoz yoki kurator qidirish"
+          placeholder="Ustoz yoki yordamchi ustoz ismi"
+          aria-label="Ustoz yoki yordamchi ustoz qidirish"
         >
       </label>
 
@@ -152,7 +152,7 @@ async function remove(userId: number, name: string): Promise<void> {
           v-if="!candidatesQuery.isPending.value && candidates.length === 0"
           class="py-3 text-center text-sm text-slate-400"
         >
-          Qo‘shiladigan ustoz yoki kurator topilmadi.
+          Qo‘shiladigan ustoz yoki yordamchi ustoz topilmadi.
         </li>
       </ul>
     </div>
@@ -162,7 +162,7 @@ async function remove(userId: number, name: string): Promise<void> {
       :error="membersError"
       :empty="members.length === 0"
       empty-title="Hali tinglovchi yo‘q"
-      empty-text="Darsga qatnashadigan ustoz va kuratorlarni qo‘shing."
+      empty-text="Darsga qatnashadigan ustoz va yordamchi ustozlarni qo‘shing."
       empty-icon="users"
     >
       <ul class="divide-y divide-line">

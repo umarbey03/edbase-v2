@@ -128,7 +128,7 @@ const hasUnlinkTrace = computed(() => props.telegram.unlinkedAt !== null)
         class="mt-2 text-xs leading-relaxed text-slate-400"
       >
         Telegram nomi va ID’si ustozga ko‘rsatilmaydi. O‘quvchi bilan bog‘lanish
-        kerak bo‘lsa o‘quv bo‘limiga yoki kuratorga murojaat qiling.
+        kerak bo‘lsa o‘quv bo‘limiga yoki yordamchi ustozga murojaat qiling.
       </p>
 
       <p

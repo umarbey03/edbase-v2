@@ -9,7 +9,7 @@ export type RoleTone = 'teacher' | 'assistant' | 'student' | 'neutral'
 const ROLE_LABELS: Record<UserRoleName, string> = {
   Student: 'O‘quvchi',
   Teacher: 'Ustoz',
-  Assistant: 'Kurator',
+  Assistant: 'Yordamchi ustoz',
   Academic: 'Akademik',
   Admin: 'Administrator',
   Methodist: 'Metodist',

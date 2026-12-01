@@ -80,7 +80,7 @@ function shortTime(value: string | null): string {
 }
 
 function roleLabel(role: string): string {
-  return role === 'Assistant' ? 'Kurator' : 'Ustoz'
+  return role === 'Assistant' ? 'Yordamchi ustoz' : 'Ustoz'
 }
 
 /** "08:00 – 14:20" yoki darsi bo'lmasa `null`. */
@@ -172,7 +172,7 @@ function dayRange(first: string | null, last: string | null): string | null {
             v-model="includeAssistants"
             type="checkbox"
           >
-          Kuratorlar ham
+          Yordamchi ustozlar ham
         </label>
       </div>
     </div>

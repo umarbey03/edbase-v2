@@ -60,7 +60,7 @@ const DEFAULT_BODY =
   + 'Siz {sana} kuni soat {vaqt} dagi {guruh} guruhi darsiga qatnashmadingiz.\n\n'
   + '❓ Nima sababdan qatnasha olmadingiz?\n'
   + 'Iltimos, sababini SHU YERGA — javob xabari sifatida yozib yuboring.\n\n'
-  + 'Javobingiz kuratoringizga yetib boradi. Keyingi darsni qoldirmang!'
+  + 'Javobingiz yordamchi ustozingizga yetib boradi. Keyingi darsni qoldirmang!'
 
 const body = ref(DEFAULT_BODY)
 const templateId = ref<number | ''>('')

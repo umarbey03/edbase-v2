@@ -60,7 +60,7 @@ const options = computed(() =>
 )
 
 function loadLabel(row: SelfStudyCuratorRowDto): string {
-  const role = row.role === 'Assistant' ? 'kurator' : 'ustoz'
+  const role = row.role === 'Assistant' ? 'yordamchi ustoz' : 'ustoz'
   return `${row.fullName} · ${role} · ${row.primaryStudents} o‘quvchi`
 }
 
@@ -75,7 +75,7 @@ async function invalidate(): Promise<void> {
 
 const save = useMutation({
   mutationFn: async () => {
-    if (curatorId.value === '') throw new Error('Kuratorni tanlang.')
+    if (curatorId.value === '') throw new Error('Yordamchi ustozni tanlang.')
     const backup = backupId.value === '' ? null : backupId.value
 
     if (single.value !== null) {
@@ -92,7 +92,7 @@ const save = useMutation({
   onSuccess: async (result) => {
     await invalidate()
     failures.value = result.failed
-    if (result.assigned > 0) showToast(`${result.assigned} ta o‘quvchiga kurator biriktirildi`)
+    if (result.assigned > 0) showToast(`${result.assigned} ta o‘quvchiga yordamchi ustoz biriktirildi`)
     if (result.failed.length === 0) emit('close')
   },
   onError: (err) => {
@@ -104,7 +104,7 @@ const remove = useMutation({
   mutationFn: () => unassignStudentCurator(single.value!.id),
   onSuccess: async () => {
     await invalidate()
-    showToast('Kurator olib qo‘yildi')
+    showToast('Yordamchi ustoz olib qo‘yildi')
     emit('close')
   },
   onError: (err) => {
@@ -116,12 +116,12 @@ const remove = useMutation({
 <template>
   <BaseModal
     :open="open"
-    :title="single !== null ? `Kurator — ${single.name}` : `${students.length} ta o‘quvchiga kurator`"
+    :title="single !== null ? `Yordamchi ustoz — ${single.name}` : `${students.length} ta o‘quvchiga yordamchi ustoz`"
     @close="emit('close')"
   >
     <div class="space-y-4">
       <label class="block">
-        <span class="mb-1 block text-xs font-semibold text-slate-300">Asosiy kurator</span>
+        <span class="mb-1 block text-xs font-semibold text-slate-300">Asosiy yordamchi ustoz</span>
         <select
           v-model="curatorId"
           class="zn-input"
@@ -138,12 +138,12 @@ const remove = useMutation({
           </option>
         </select>
         <span class="mt-1 block text-[11px] text-dim">
-          O‘quvchi faqat asosiy kurator bilan yozishadi; u vazifalarni tekshiradi va darslarni ochadi.
+          O‘quvchi faqat asosiy yordamchi ustoz bilan yozishadi; u vazifalarni tekshiradi va darslarni ochadi.
         </span>
       </label>
 
       <label class="block">
-        <span class="mb-1 block text-xs font-semibold text-slate-300">Zaxira kurator (ixtiyoriy)</span>
+        <span class="mb-1 block text-xs font-semibold text-slate-300">Zaxira yordamchi ustoz (ixtiyoriy)</span>
         <select
           v-model="backupId"
           class="zn-input"
@@ -164,13 +164,13 @@ const remove = useMutation({
           v-if="backupInvalid"
           class="mt-1 block text-[11px] text-rose-400"
         >
-          Zaxira kurator asosiy kuratordan boshqa odam bo‘lishi kerak.
+          Zaxira yordamchi ustoz asosiy yordamchi ustozdan boshqa odam bo‘lishi kerak.
         </span>
         <span
           v-else
           class="mt-1 block text-[11px] text-dim"
         >
-          Asosiy kurator yo‘q paytda vazifalarni tekshiradi.
+          Asosiy yordamchi ustoz yo‘q paytda vazifalarni tekshiradi.
         </span>
       </label>
 
@@ -220,7 +220,7 @@ const remove = useMutation({
           :loading="remove.isPending.value"
           @click="remove.mutate()"
         >
-          Kuratorni olib qo‘yish
+          Yordamchi ustozni olib qo‘yish
         </BaseButton>
         <span v-else />
         <div class="flex gap-2">

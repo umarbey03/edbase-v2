@@ -813,7 +813,7 @@ async function submit(): Promise<void> {
                 Yakka dars
               </option>
               <option value="Curator">
-                Kurator guruhi
+                Yordamchi ustoz guruhi
               </option>
             </select>
           </BaseField>

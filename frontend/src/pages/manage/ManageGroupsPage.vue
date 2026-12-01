@@ -207,7 +207,7 @@ function openDetail(groupId: number): void {
         <input
           v-model="search"
           class="zn-input pl-9"
-          placeholder="Guruh, ustoz, kurator yoki kurs nomi"
+          placeholder="Guruh, ustoz, yordamchi ustoz yoki kurs nomi"
         >
         <p
           v-if="searchTooShort"
@@ -231,7 +231,7 @@ function openDetail(groupId: number): void {
           Individual
         </option>
         <option value="Curator">
-          Kurator guruhi
+          Yordamchi ustoz guruhi
         </option>
         <option value="Staff">
           Ustozlar guruhi
@@ -317,7 +317,7 @@ function openDetail(groupId: number): void {
               {{ group.memberCount }} o‘quvchi · {{ group.sessionCount }} dars ·
               {{ group.teacherName ?? 'ustoz yo‘q' }}
               <template v-if="group.assistantId !== null">
-                · {{ group.assistantName ?? 'kurator' }}
+                · {{ group.assistantName ?? 'yordamchi ustoz' }}
               </template>
             </p>
             <!--
@@ -442,7 +442,7 @@ function openDetail(groupId: number): void {
                   <p
                     v-if="group.assistantId !== null"
                     class="text-xs text-dim"
-                    v-text="group.assistantName ?? 'kurator'"
+                    v-text="group.assistantName ?? 'yordamchi ustoz'"
                   />
                 </td>
                 <!--

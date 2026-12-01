@@ -120,7 +120,7 @@ public class Submission : BaseEntity
         if (!AllowResubmit)
             throw new DomainException(
                 "Bu vazifaga javob allaqachon yuborilgan. Qayta yuborish uchun "
-                + "kuratoringiz ruxsat berishi kerak.");
+                + "yordamchi ustozingiz ruxsat berishi kerak.");
 
         EnsureTextLength(text);
 

@@ -166,7 +166,7 @@ async function askMarkPaid(row: PayrollSummaryRowDto): Promise<void> {
   <div>
     <PageHeader
       title="Oylik hisoblash"
-      subtitle="Ustoz va kurator haqi — yakunlangan darslar, baza oylik/KPI va tuzatishlar asosida. Faqat Admin ko‘radi."
+      subtitle="Ustoz va yordamchi ustoz haqi — yakunlangan darslar, baza oylik/KPI va tuzatishlar asosida. Faqat Admin ko‘radi."
     />
 
     <div

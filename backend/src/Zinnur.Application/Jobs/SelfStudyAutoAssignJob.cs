@@ -25,6 +25,6 @@ public sealed class SelfStudyAutoAssignJob(ICuratorPoolService pool, TimeSpan in
 
         return result.Assigned == 0 && result.StillWaiting == 0
             ? JobRunResult.Nothing
-            : new JobRunResult(Processed: result.Assigned, Skipped: result.StillWaiting, Note: "mustaqil kurator");
+            : new JobRunResult(Processed: result.Assigned, Skipped: result.StillWaiting, Note: "mustaqil yordamchi ustoz");
     }
 }

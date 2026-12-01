@@ -21,7 +21,7 @@ const STATUS_TONES: Record<SessionStatusName, StatusTone> = {
 
 const TYPE_LABELS: Record<SessionTypeName, string> = {
   Teacher: 'Ustoz darsi',
-  Assistant: 'Kurator darsi',
+  Assistant: 'Yordamchi ustoz darsi',
 }
 
 export function sessionStatusLabel(status: string): string {
@@ -47,7 +47,7 @@ export function sessionTypeLabel(type: string): string {
  * bermaydi.
  */
 export function sessionTypeShortLabel(type: string): string {
-  return type === 'Teacher' ? 'Ustoz' : 'Kurator'
+  return type === 'Teacher' ? 'Ustoz' : 'Yordamchi ustoz'
 }
 
 export function sessionTitle(session: LiveSession): string {

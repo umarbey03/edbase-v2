@@ -418,7 +418,7 @@ const cells = computed<CalendarCell[]>(() =>
               class="h-3.5 w-6 shrink-0 rounded-md border"
               :class="TONE_CLASS.assistant"
               aria-hidden="true"
-            />Kurator darsi (rejada)
+            />Yordamchi ustoz darsi (rejada)
           </span>
           <span class="inline-flex items-center gap-1.5">
             <span

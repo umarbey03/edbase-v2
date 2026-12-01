@@ -1138,7 +1138,7 @@ public sealed class PaymentService(
         {
             throw new ForbiddenException(
                 "Moliya bo'limiga faqat o'quv bo'limi xodimi va administrator kira oladi. "
-                + "Ustoz va kurator to'lov ma'lumotlarini ko'ra ham, o'zgartira ham olmaydi.");
+                + "Ustoz va yordamchi ustoz to'lov ma'lumotlarini ko'ra ham, o'zgartira ham olmaydi.");
         }
     }
 
@@ -1156,7 +1156,7 @@ public sealed class PaymentService(
         }
 
         throw new ForbiddenException(
-            "Ustoz va kurator o'quvchilarning to'lov ma'lumotlariga kira olmaydi.");
+            "Ustoz va yordamchi ustoz o'quvchilarning to'lov ma'lumotlariga kira olmaydi.");
     }
 
     // ================================================================= ICHKI YORDAMCHI

@@ -29,7 +29,7 @@ const initialPeerId = computed(() => {
 
 const emptyHint = computed(() =>
   auth.role === 'Teacher'
-    ? 'Shaxsiy yozishmani kurator olib boradi. Guruhingizga kurator biriktirilgach, o‘quvchilar savoli unga tushadi.'
+    ? 'Shaxsiy yozishmani yordamchi ustoz olib boradi. Guruhingizga yordamchi ustoz biriktirilgach, o‘quvchilar savoli unga tushadi.'
     : 'Guruhingizga o‘quvchi qo‘shilgach, u shu yerda ko‘rinadi.',
 )
 </script>

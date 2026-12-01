@@ -15,7 +15,7 @@ import { PageHeader, TodayPill } from '@/shared/ui'
 <template>
   <div>
     <PageHeader
-      title="Kuratorlik boshqaruvi"
+      title="Yordamchi ustoz boshqaruvi"
       subtitle="Ustoz darslarini qoldirgan o‘quvchilarni nazorat qilish"
     />
     <TodayPill />
