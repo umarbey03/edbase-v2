@@ -561,7 +561,7 @@ function submit(): void {
         name="lock"
         :size="13"
       />
-      Siz zaxira kuratorsiz: yozishmani ko‘rasiz, o‘quvchiga asosiy kurator javob beradi.
+      Siz zaxira yordamchi ustozsiz: yozishmani ko‘rasiz, o‘quvchiga asosiy yordamchi ustoz javob beradi.
     </p>
 
     <!-- Dars savoliga javob konteksti. -->

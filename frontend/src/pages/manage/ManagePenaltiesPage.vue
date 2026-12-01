@@ -303,7 +303,7 @@ function proofTitle(row: PenaltyRowDto): string {
   <div>
     <PageHeader
       title="Jarimalar"
-      subtitle="Ustoz va kuratorlar uchun. Kech boshlangan va o‘tilmagan darslar avtomatik aniqlanadi."
+      subtitle="Ustoz va yordamchi ustozlar uchun. Kech boshlangan va o‘tilmagan darslar avtomatik aniqlanadi."
     >
       <template #actions>
         <BaseButton

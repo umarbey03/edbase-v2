@@ -1026,7 +1026,7 @@ export const PRICE = {
     // 2026-11-20: interaktiv darslik kontenti hali yuklanmagan — tarif belgisi
     // o'chirildi (loyiha egasi), matn ham va'da bermaydi. Kontent tayyor
     // bo'lgach shu qatorga qaytariladi.
-    + 'Mustaqil — video darslar, vazifa va testlar, kurator yordami, '
+    + 'Mustaqil — video darslar, vazifa va testlar, yordamchi ustoz yordami, '
     + 'to‘lov oyiga.',
   amount: '540 000',
   currency: 'so‘m',
@@ -1350,7 +1350,7 @@ export const FAQ: readonly Faq[] = [
       + 'chati — qo‘shimcha: narxga kirmaydi, ular uchun alohida pul '
       + 'olinmaydi. Mustaqil — jonli darssiz: video darslarni o‘zingizga '
       + 'qulay vaqtda ko‘rasiz, vazifa va testlarni bajarasiz, ular tekshirib '
-      + 'beriladi; savollaringizga kurator javob beradi va keyingi dars u '
+      + 'beriladi; savollaringizga yordamchi ustoz javob beradi va keyingi dars u '
       + 'tasdiqlagach ochiladi; to‘lov oyiga. Mustaqil tarifni saytning '
       + 'o‘zida sotib olasiz.',
   },

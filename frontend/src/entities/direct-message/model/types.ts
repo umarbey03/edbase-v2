@@ -10,7 +10,7 @@ import type { ConversationDto, DirectMessageDto } from '@/shared/types'
 export const DM_BODY_MAX = 2000
 
 const ROLE_LABELS: Record<string, string> = {
-  Assistant: 'Kurator',
+  Assistant: 'Yordamchi ustoz',
   Teacher: 'Ustoz',
   Student: "O'quvchi",
   Academic: "O'quv bo'limi",

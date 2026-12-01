@@ -58,7 +58,7 @@ export interface MyCuratorDto {
 }
 
 export const CURATOR_ROLE_LABELS: Record<string, string> = {
-  Assistant: 'Kurator',
+  Assistant: 'Yordamchi ustoz',
   Teacher: 'Ustoz',
 }
 

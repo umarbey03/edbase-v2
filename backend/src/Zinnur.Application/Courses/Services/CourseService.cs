@@ -510,7 +510,7 @@ public sealed class CourseService(
         {
             throw new ForbiddenException(
                 "Kurs kontentini faqat o'quv bo'limi xodimi yoki administrator o'zgartira oladi. "
-                + "Ustoz va kurator uni faqat ko'ra oladi.");
+                + "Ustoz va yordamchi ustoz uni faqat ko'ra oladi.");
         }
     }
 

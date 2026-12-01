@@ -50,7 +50,7 @@ import {
 
 const SECTIONS = [
   { key: 'students', label: 'O‘quvchilar', icon: 'users' },
-  { key: 'curators', label: 'Kuratorlar', icon: 'user-check' },
+  { key: 'curators', label: 'Yordamchi ustozlar', icon: 'user-check' },
   { key: 'submissions', label: 'Vazifalar', icon: 'clipboard' },
   { key: 'chats', label: 'Chatlar', icon: 'chat' },
 ] as const
@@ -289,7 +289,7 @@ const openChat = ref<SelfStudyChatRowDto | null>(null)
   <div>
     <PageHeader
       title="Mustaqil tarif"
-      subtitle="Obunali o‘quvchilar, ularning kuratorlari, vazifalari va kurator bilan yozishmalari."
+      subtitle="Obunali o‘quvchilar, ularning yordamchi ustozlari, vazifalari va yordamchi ustoz bilan yozishmalari."
     />
 
     <!--
@@ -311,10 +311,10 @@ const openChat = ref<SelfStudyChatRowDto | null>(null)
       />
       <span>
         <span class="font-semibold">
-          {{ pool.members.length === 0 ? 'Mustaqil kuratori qo‘shilmagan' : 'Kuratorlar to‘ldi' }}
-          — {{ pool.waitingStudents }} ta o‘quvchi kuratorsiz kutmoqda.
+          {{ pool.members.length === 0 ? 'Mustaqil yordamchi ustozi qo‘shilmagan' : 'Yordamchi ustozlar to‘ldi' }}
+          — {{ pool.waitingStudents }} ta o‘quvchi yordamchi ustozsiz kutmoqda.
         </span>
-        Yangi kurator qo‘shing: qo‘shilishi bilan navbatdagi o‘quvchilar unga o‘zi biriktiriladi.
+        Yangi yordamchi ustoz qo‘shing: qo‘shilishi bilan navbatdagi o‘quvchilar unga o‘zi biriktiriladi.
       </span>
     </button>
 
@@ -353,7 +353,7 @@ const openChat = ref<SelfStudyChatRowDto | null>(null)
           v-text="summary.unassigned"
         />
         <p class="mt-0.5 text-[11px] text-slate-400">
-          Kuratorsiz (faol obunali)
+          Yordamchi ustozsiz (faol obunali)
         </p>
       </button>
       <button
@@ -448,10 +448,10 @@ const openChat = ref<SelfStudyChatRowDto | null>(null)
         <select
           v-model="studentCurator"
           class="zn-input"
-          aria-label="Kurator bo‘yicha"
+          aria-label="Yordamchi ustoz bo‘yicha"
         >
           <option value="">
-            Barcha kuratorlar
+            Barcha yordamchi ustozlar
           </option>
           <option
             v-for="c in curatorsWithStudents"
@@ -468,7 +468,7 @@ const openChat = ref<SelfStudyChatRowDto | null>(null)
               type="checkbox"
               class="size-4 accent-brand-500"
             >
-            Faqat kuratorsizlar
+            Faqat yordamchi ustozsizlar
           </label>
           <button
             v-if="studentFiltersActive"
@@ -494,7 +494,7 @@ const openChat = ref<SelfStudyChatRowDto | null>(null)
           size="sm"
           @click="openAssign([...selected.values()])"
         >
-          Kuratorga biriktirish
+          Yordamchi ustozga biriktirish
         </BaseButton>
         <BaseButton
           size="sm"
@@ -532,7 +532,7 @@ const openChat = ref<SelfStudyChatRowDto | null>(null)
                   </th>
                   <th>O‘quvchi</th>
                   <th>Obuna</th>
-                  <th>Kurator</th>
+                  <th>Yordamchi ustoz</th>
                   <th>Progress</th>
                   <th>Vazifa</th>
                   <th>Chat</th>
@@ -651,7 +651,7 @@ const openChat = ref<SelfStudyChatRowDto | null>(null)
                         variant="secondary"
                         @click="openAssign([row])"
                       >
-                        {{ row.curatorId === null ? 'Biriktirish' : 'Kurator' }}
+                        {{ row.curatorId === null ? 'Biriktirish' : 'Yordamchi ustoz' }}
                       </BaseButton>
                       <RouterLink
                         :to="{ name: 'teacher-self-study-student', params: { studentId: row.studentId } }"
@@ -691,8 +691,8 @@ const openChat = ref<SelfStudyChatRowDto | null>(null)
         :retrying="curatorsQuery.isFetching.value"
         :skeleton-rows="4"
         empty-icon="user-check"
-        empty-title="Kurator yo‘q"
-        empty-text="«Foydalanuvchilar» bo‘limida Kurator rolida xodim qo‘shing."
+        empty-title="Yordamchi ustoz yo‘q"
+        empty-text="«Foydalanuvchilar» bo‘limida Yordamchi ustoz rolida xodim qo‘shing."
         @retry="curatorsQuery.refetch()"
       >
         <BaseCard flush>
@@ -718,7 +718,7 @@ const openChat = ref<SelfStudyChatRowDto | null>(null)
                     {{ row.fullName }}
                     <span
                       class="block text-xs font-normal text-dim"
-                      v-text="row.role === 'Assistant' ? 'Kurator' : 'Ustoz'"
+                      v-text="row.role === 'Assistant' ? 'Yordamchi ustoz' : 'Ustoz'"
                     />
                   </td>
                   <td
@@ -788,7 +788,7 @@ const openChat = ref<SelfStudyChatRowDto | null>(null)
           </div>
         </BaseCard>
         <p class="mt-2 text-xs text-dim">
-          Qo‘lda biriktirish ham mumkin: «O‘quvchilar» tabida o‘quvchilarni belgilang → «Kuratorga biriktirish».
+          Qo‘lda biriktirish ham mumkin: «O‘quvchilar» tabida o‘quvchilarni belgilang → «Yordamchi ustozga biriktirish».
         </p>
       </DataStatus>
     </template>
@@ -827,10 +827,10 @@ const openChat = ref<SelfStudyChatRowDto | null>(null)
         <select
           v-model="submissionCurator"
           class="zn-input"
-          aria-label="Kurator bo‘yicha"
+          aria-label="Yordamchi ustoz bo‘yicha"
         >
           <option value="">
-            Barcha kuratorlar
+            Barcha yordamchi ustozlar
           </option>
           <option
             v-for="c in curatorsWithStudents"
@@ -860,7 +860,7 @@ const openChat = ref<SelfStudyChatRowDto | null>(null)
                 <tr>
                   <th>O‘quvchi</th>
                   <th>Vazifa</th>
-                  <th>Kurator</th>
+                  <th>Yordamchi ustoz</th>
                   <th>Holat</th>
                   <th>Topshirilgan</th>
                   <th class="w-28" />
@@ -962,10 +962,10 @@ const openChat = ref<SelfStudyChatRowDto | null>(null)
         <select
           v-model="chatCurator"
           class="zn-input"
-          aria-label="Kurator bo‘yicha"
+          aria-label="Yordamchi ustoz bo‘yicha"
         >
           <option value="">
-            Barcha kuratorlar
+            Barcha yordamchi ustozlar
           </option>
           <option
             v-for="c in curatorsWithStudents"
@@ -1010,7 +1010,7 @@ const openChat = ref<SelfStudyChatRowDto | null>(null)
               <thead>
                 <tr>
                   <th>O‘quvchi</th>
-                  <th>Kurator</th>
+                  <th>Yordamchi ustoz</th>
                   <th>Oxirgi xabar</th>
                   <th>Holat</th>
                   <th class="w-28" />
@@ -1033,14 +1033,14 @@ const openChat = ref<SelfStudyChatRowDto | null>(null)
                     <span
                       v-if="!row.isCurrentCurator"
                       class="block text-xs text-dim"
-                    >hozir kurator emas</span>
+                    >hozir yordamchi ustoz emas</span>
                   </td>
                   <td class="max-w-72">
                     <span
                       class="block truncate text-sm text-slate-300"
                       :title="row.lastMessagePreview"
                     >
-                      <span class="text-dim">{{ row.lastFromStudent ? 'O‘quvchi:' : 'Kurator:' }}</span>
+                      <span class="text-dim">{{ row.lastFromStudent ? 'O‘quvchi:' : 'Yordamchi ustoz:' }}</span>
                       {{ row.lastMessagePreview }}
                     </span>
                     <span

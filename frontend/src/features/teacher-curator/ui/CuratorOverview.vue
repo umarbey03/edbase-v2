@@ -332,7 +332,7 @@ function curatorLabel(group: GroupDto): string {
     <BaseCard
       flush
       title="Nazoratdagi guruhlar"
-      subtitle="Guruh, uning ustozi va biriktirilgan kuratori."
+      subtitle="Guruh, uning ustozi va biriktirilgan yordamchi ustozi."
     >
       <template #actions>
         <div class="relative w-full sm:w-56">
@@ -392,7 +392,7 @@ function curatorLabel(group: GroupDto): string {
                     </BaseBadge>
                   </div>
                   <p class="mt-1 text-[11px] text-slate-400">
-                    Ustoz: {{ group.teacherName ?? '—' }} · Kurator: {{ curatorLabel(group) }}
+                    Ustoz: {{ group.teacherName ?? '—' }} · Yordamchi ustoz: {{ curatorLabel(group) }}
                   </p>
                   <p class="text-[11px] tabular-nums text-dim">
                     {{ groupScheduleSummary(group) }} · {{ group.memberCount }} o‘quvchi

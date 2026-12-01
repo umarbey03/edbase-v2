@@ -12,7 +12,7 @@ import type {
 
 const ROLE_LABELS: Partial<Record<UserRoleName, string>> = {
   Teacher: 'Ustoz',
-  Assistant: 'Kurator',
+  Assistant: 'Yordamchi ustoz',
 }
 
 /** Qoida faqat Ustoz/Kurator uchun — boshqa rol shu yerga umuman kelmaydi. */
@@ -181,7 +181,7 @@ export function ruleScopeLabel(rule: PayrollRuleDto): string {
 const GROUP_TYPE_LABELS: Partial<Record<string, string>> = {
   Group: 'guruh darsi',
   Individual: 'yakka dars',
-  Curator: 'kurator guruhi',
+  Curator: 'yordamchi ustoz guruhi',
 }
 
 /* ==================================================================== oy === */

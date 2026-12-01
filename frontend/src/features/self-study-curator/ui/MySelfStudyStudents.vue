@@ -112,8 +112,8 @@ const RESPONSE_LABEL: Record<string, { text: string; tone: 'danger' | 'warning' 
 
     <template
       v-for="section in [
-        { key: 'primary', title: 'Asosiy kurator sifatida', items: primary },
-        { key: 'backup', title: 'Zaxira kurator sifatida', items: backup },
+        { key: 'primary', title: 'Asosiy yordamchi ustoz sifatida', items: primary },
+        { key: 'backup', title: 'Zaxira yordamchi ustoz sifatida', items: backup },
       ]"
       :key="section.key"
     >

@@ -604,7 +604,7 @@ public static class TelegramTemplates
         var who = NotificationText.Parameter(senderName);
         var head = fromStudent
             ? $"💬 <b>O'quvchidan yangi xabar</b>{(who.Length > 0 ? $" — {who}" : "")}"
-            : $"💬 <b>Kuratoringiz javob yozdi</b>{(who.Length > 0 ? $" — {who}" : "")}";
+            : $"💬 <b>Yordamchi ustozingiz javob yozdi</b>{(who.Length > 0 ? $" — {who}" : "")}";
 
         var preview = NotificationText.Parameter(body);
         var text = head;
@@ -811,11 +811,11 @@ public static class TelegramTemplates
     /// <summary>"Boshqa sabab" bosilganda ko'rsatiladigan yo'riq.</summary>
     public static string AbsenceReplyPromptText() =>
         "✍️ <b>Sababingizni shu yerga yozing.</b>\n\n"
-        + "Xabar yozib, yuborish tugmasini bosing — kuratoringiz uni ko'radi.";
+        + "Xabar yozib, yuborish tugmasini bosing — yordamchi ustozingiz uni ko'radi.";
 
     public static string AbsenceReplySavedText() =>
         "✅ <b>Rahmat, sababingiz qabul qilindi.</b>\n\n"
-        + "Uni kuratoringiz ko'radi. Keyingi darsni qoldirmang!";
+        + "Uni yordamchi ustozingiz ko'radi. Keyingi darsni qoldirmang!";
 
     public static string SessionStartedText(string groupName, string? title)
     {
@@ -923,10 +923,10 @@ public static class TelegramTemplates
 
     /// <summary>Xodimlar guruhiga: Mustaqil kuratorlari to'ldi, o'quvchilar navbatda.</summary>
     public static string SelfStudyCuratorsFullText(int waiting, int totalCapacity, int curators) =>
-        $"⚠️ <b>Mustaqil kuratorlari to'ldi</b>\n"
-        + $"👥 {waiting} ta o'quvchi kuratorsiz navbatda kutmoqda\n"
-        + $"📊 Kuratorlar: {curators} ta, umumiy sig'im: {totalCapacity}\n\n"
-        + "Yangi kurator qo'shing: Boshqaruv → Mustaqil tarif → Kuratorlar. "
+        $"⚠️ <b>Mustaqil yordamchi ustozlari to'ldi</b>\n"
+        + $"👥 {waiting} ta o'quvchi yordamchi ustozsiz navbatda kutmoqda\n"
+        + $"📊 Yordamchi ustozlar: {curators} ta, umumiy sig'im: {totalCapacity}\n\n"
+        + "Yangi yordamchi ustoz qo'shing: Boshqaruv → Mustaqil tarif → Yordamchi ustozlar. "
         + "Qo'shilishi bilan navbatdagi o'quvchilar unga o'zi biriktiriladi.";
 
     /// <summary>Xodimlar guruhiga: o'quvchi «To'ladim» ni bosdi.</summary>

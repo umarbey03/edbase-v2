@@ -59,7 +59,7 @@ const props = withDefaults(
 const GRADER_ROLE_OPTIONS: readonly { value: GroupStaffRoleName | null; label: string }[] = [
   { value: null, label: 'Guruh sozlamasi bo‘yicha' },
   { value: 'Teacher', label: 'Ustoz' },
-  { value: 'Assistant', label: 'Kurator' },
+  { value: 'Assistant', label: 'Yordamchi ustoz' },
   { value: 'Both', label: 'Ikkalasi ham' },
 ]
 
@@ -218,7 +218,7 @@ const shown = computed(() => ({
     >
       <BaseField
         label="Kim tekshiradi"
-        hint="O‘quv bo‘limi va admin har doim tekshira oladi — bu tanlov ustoz va kuratorga tegishli."
+        hint="O‘quv bo‘limi va admin har doim tekshira oladi — bu tanlov ustoz va yordamchi ustozga tegishli."
       >
         <select
           class="zn-input"

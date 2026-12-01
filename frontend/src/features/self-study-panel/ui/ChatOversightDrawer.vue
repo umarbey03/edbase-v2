@@ -109,7 +109,7 @@ const error = computed(() => (firstPage.error.value ? toUserMessage(firstPage.er
         class="mt-0.5 shrink-0"
       />
       <span>
-        Bu yozishmani ochganingiz qayd etiladi. Siz ochganingiz kurator uchun xabarlarni «o‘qilgan» qilmaydi.
+        Bu yozishmani ochganingiz qayd etiladi. Siz ochganingiz yordamchi ustoz uchun xabarlarni «o‘qilgan» qilmaydi.
       </span>
     </div>
 

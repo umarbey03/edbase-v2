@@ -45,7 +45,7 @@ export function useGroupBoard(groupId: number): GroupBoard {
       const error = query.error.value
       if (error === null) return null
       if (isApiError(error) && error.isForbidden) {
-        return `${error.userMessage} Oylik ko‘rsatkichlarni guruhning ustozi, unga bevosita biriktirilgan kurator va o‘quv bo‘limi ko‘ra oladi.`
+        return `${error.userMessage} Oylik ko‘rsatkichlarni guruhning ustozi, unga bevosita biriktirilgan yordamchi ustoz va o‘quv bo‘limi ko‘ra oladi.`
       }
       return isApiError(error) ? error.userMessage : error.message
     }),

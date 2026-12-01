@@ -227,7 +227,7 @@ function openGroup(groupId: number): void {
       ko'rsatsa foydalanuvchi qayerdaligini yo'qotadi.
     -->
     <PageHeader
-      :title="auth.role === 'Assistant' ? 'Kurator guruhlari' : 'Guruhlarim'"
+      :title="auth.role === 'Assistant' ? 'Yordamchi ustoz guruhlari' : 'Guruhlarim'"
       subtitle="Sizga biriktirilgan guruhlar"
     />
     <TodayPill />
@@ -250,7 +250,7 @@ function openGroup(groupId: number): void {
           class="sr-only"
           for="group-search"
         >
-          Guruh, ustoz, kurator yoki kurs nomi bo‘yicha qidirish
+          Guruh, ustoz, yordamchi ustoz yoki kurs nomi bo‘yicha qidirish
         </label>
         <AppIcon
           class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-dim"
@@ -262,7 +262,7 @@ function openGroup(groupId: number): void {
           v-model="search"
           class="zn-input pl-9 text-[13px]"
           type="search"
-          placeholder="Guruh, ustoz, kurator, kurs…"
+          placeholder="Guruh, ustoz, yordamchi ustoz, kurs…"
         >
       </div>
       <!--
@@ -386,7 +386,7 @@ function openGroup(groupId: number): void {
                 <th>Kunlari</th>
                 <th>Davomiyligi</th>
                 <th>O‘quvchi</th>
-                <th>Biriktirilgan kurator</th>
+                <th>Biriktirilgan yordamchi ustoz</th>
                 <th>Holat</th>
                 <th />
               </tr>

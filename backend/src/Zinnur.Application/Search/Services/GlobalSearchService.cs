@@ -355,7 +355,7 @@ public sealed class GlobalSearchService(IApplicationDbContext db) : IGlobalSearc
     {
         UserRole.Student => "O'quvchi",
         UserRole.Teacher => "Ustoz",
-        UserRole.Assistant => "Kurator",
+        UserRole.Assistant => "Yordamchi ustoz",
         UserRole.Academic => "O'quv bo'limi",
         UserRole.Admin => "Administrator",
         _ => role.ToString(),

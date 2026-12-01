@@ -95,7 +95,7 @@ function openTeacher(row: TeacherReviewOverviewDto): void {
     <template v-else>
       <BaseCard
         title="Tahlillar"
-        subtitle="Xodim (ustoz/kurator) ustiga bosib, uning barcha dars tahlillarini ko‘ring."
+        subtitle="Xodim (ustoz/yordamchi ustoz) ustiga bosib, uning barcha dars tahlillarini ko‘ring."
         flush
       >
         <DataStatus

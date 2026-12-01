@@ -284,7 +284,7 @@ public sealed class CuratorWorkspaceService(
         var scope = await EnsureInScopeAsync(studentId, staffId, ct);
 
         if (!scope.Backup.Contains(studentId))
-            throw new ForbiddenException("Bu yozishma faqat zaxira kurator uchun o'qish rejimida ochiladi.");
+            throw new ForbiddenException("Bu yozishma faqat zaxira yordamchi ustoz uchun o'qish rejimida ochiladi.");
 
         var primaryId = await db.SelfStudyCuratorAssignments.AsNoTracking()
             .Where(a => a.StudentId == studentId && a.EndedAt == null)
@@ -360,7 +360,7 @@ public sealed class CuratorWorkspaceService(
             ?? throw new NotFoundException(nameof(User), staffId);
 
         if (!staff.IsActive || staff.Role is not (UserRole.Teacher or UserRole.Assistant))
-            throw new ForbiddenException("Ish stoli kurator va ustozlar uchun.");
+            throw new ForbiddenException("Ish stoli yordamchi ustoz va ustozlar uchun.");
     }
 
     private static DateTimeOffset? Earliest(DateTimeOffset? a, DateTimeOffset? b) =>

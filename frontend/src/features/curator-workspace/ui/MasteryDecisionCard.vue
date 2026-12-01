@@ -211,7 +211,7 @@ function mark(done: boolean): string {
       v-else-if="ready && !boardQuery.isPending.value"
       class="mt-2 text-xs text-slate-400"
     >
-      Qarorni o‘quvchining kuratori beradi.
+      Qarorni o‘quvchining yordamchi ustozi beradi.
     </p>
 
     <p

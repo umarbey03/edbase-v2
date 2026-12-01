@@ -676,8 +676,8 @@ const CHAT_FILL_STYLE = 'height: calc(100dvh - 142px - env(safe-area-inset-botto
             v-if="isSelfStudy && conversationsQuery.isSuccess.value && conversations.length === 0"
             class="mb-4"
             icon="user-check"
-            title="Kuratoringiz tez orada biriktiriladi"
-            text="Kurator biriktirilgach shu yerda unga istalgan vaqtda yozasiz: matn, ovozli xabar va rasm."
+            title="Yordamchi ustozingiz tez orada biriktiriladi"
+            text="Yordamchi ustoz biriktirilgach shu yerda unga istalgan vaqtda yozasiz: matn, ovozli xabar va rasm."
           />
           <ul
             v-if="conversations.length > 0"
@@ -752,7 +752,7 @@ const CHAT_FILL_STYLE = 'height: calc(100dvh - 142px - env(safe-area-inset-botto
             v-else
             class="mb-4 rounded-[14px] border border-line bg-ink-900 px-3.5 py-3 text-xs text-slate-400"
           >
-            Sizga hali kurator biriktirilmagan.
+            Sizga hali yordamchi ustoz biriktirilmagan.
           </p>
         </DataStatus>
 
@@ -1316,7 +1316,7 @@ const CHAT_FILL_STYLE = 'height: calc(100dvh - 142px - env(safe-area-inset-botto
         class="w-full max-w-[420px]"
         icon="chat"
         title="Suhbat tanlanmagan"
-        text="Chapdagi ro‘yxatdan kurator yoki guruh chatini tanlang — yozishma shu yerda ochiladi."
+        text="Chapdagi ro‘yxatdan yordamchi ustoz yoki guruh chatini tanlang — yozishma shu yerda ochiladi."
       />
     </div>
   </div>

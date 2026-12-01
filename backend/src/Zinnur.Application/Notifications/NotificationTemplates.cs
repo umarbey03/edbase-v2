@@ -145,9 +145,9 @@ public static class NotificationTemplates
 
         var text = mastered
             ? (Clean(nextLessonName) is { Length: > 0 } next
-                ? $"{head} — kurator «o'zlashtirdi» dedi. Keyingi dars ochildi: «{next}»."
-                : $"{head} — kurator «o'zlashtirdi» dedi.")
-            : $"{head} — kurator qayta ishlashni so'radi.";
+                ? $"{head} — yordamchi ustoz «o'zlashtirdi» dedi. Keyingi dars ochildi: «{next}»."
+                : $"{head} — yordamchi ustoz «o'zlashtirdi» dedi.")
+            : $"{head} — yordamchi ustoz qayta ishlashni so'radi.";
 
         var comment = Clean(note);
         return comment.Length == 0 ? text : $"{text} Izoh: {comment}";

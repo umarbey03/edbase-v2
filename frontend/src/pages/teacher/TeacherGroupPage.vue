@@ -359,7 +359,7 @@ function refreshSubmissions(): void {
           <span class="text-dim">·</span>
           <span>Ustoz: {{ group.teacherName ?? '—' }}</span>
           <span class="text-dim">·</span>
-          <span>Kurator: {{ group.assistantName ?? group.curatorGroupName ?? '—' }}</span>
+          <span>Yordamchi ustoz: {{ group.assistantName ?? group.curatorGroupName ?? '—' }}</span>
         </p>
 
         <TodayPill />

@@ -8,7 +8,7 @@ export type GroupTone = 'accent' | 'assistant' | 'neutral' | 'success' | 'warnin
 const GROUP_TYPE_LABELS: Record<GroupTypeName, string> = {
   Group: 'Guruh',
   Individual: 'Individual',
-  Curator: 'Kurator guruhi',
+  Curator: 'Yordamchi ustoz guruhi',
   Staff: 'Ustozlar guruhi',
 }
 

@@ -493,7 +493,7 @@ function telHref(student: AbsenteeStudentDto): string | null {
               <span
                 v-if="group.assistantName !== null"
                 class="text-xs text-dim"
-                v-text="`Kurator: ${group.assistantName}`"
+                v-text="`Yordamchi ustoz: ${group.assistantName}`"
               />
               <span class="ml-auto text-sm font-bold tabular-nums text-rose-400">
                 {{ group.absentCount }}<span

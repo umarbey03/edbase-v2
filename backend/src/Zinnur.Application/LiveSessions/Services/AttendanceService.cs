@@ -435,7 +435,7 @@ public sealed class AttendanceService(
         if (!CanManage(actor, session))
         {
             throw new ForbiddenException(
-                "Davomatni faqat guruh ustozi, kuratori yoki o'quv bo'limi tuzata oladi.");
+                "Davomatni faqat guruh ustozi, yordamchi ustozi yoki o'quv bo'limi tuzata oladi.");
         }
 
         return (session, actor);

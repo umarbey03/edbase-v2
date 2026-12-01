@@ -271,7 +271,7 @@ public class PayrollRule : BaseEntity
             throw new DomainException("Qoida turi noto'g'ri.");
 
         if (Role is not (UserRole.Teacher or UserRole.Assistant))
-            throw new DomainException("Oylik qoidasi faqat ustoz yoki kurator uchun bo'ladi.");
+            throw new DomainException("Oylik qoidasi faqat ustoz yoki yordamchi ustoz uchun bo'ladi.");
 
         if (Amount < 0 || Amount > MaxAmount)
             throw new DomainException("Qoida summasi 0..1 000 000 000 oralig'ida bo'lishi kerak.");

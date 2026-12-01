@@ -299,7 +299,7 @@ function masteryBadge(row: LessonBoardRowDto): { tone: 'success' | 'warning' | '
                 «{{ row.masteryNote }}»
               </template>
               <span class="text-dim">
-                — {{ row.decidedByName ?? 'kurator' }}<template v-if="row.decidedAt !== null">, {{ formatDate(row.decidedAt) }}</template>
+                — {{ row.decidedByName ?? 'yordamchi ustoz' }}<template v-if="row.decidedAt !== null">, {{ formatDate(row.decidedAt) }}</template>
               </span>
             </p>
           </div>
@@ -354,7 +354,7 @@ function masteryBadge(row: LessonBoardRowDto): { tone: 'success' | 'warning' | '
           v-if="row.provisional === true"
           class="mt-2 text-[11px] text-dim"
         >
-          Oldingi dars testi 100% bo‘lgani uchun kurator qarorisiz ochildi. Avval oldingi darsga qaror chiqaring:
+          Oldingi dars testi 100% bo‘lgani uchun yordamchi ustoz qarorisiz ochildi. Avval oldingi darsga qaror chiqaring:
           «qayta ishlasin» desangiz, bu dars yana yopiladi.
         </p>
 

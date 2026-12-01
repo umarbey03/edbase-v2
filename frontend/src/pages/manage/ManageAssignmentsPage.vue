@@ -596,7 +596,7 @@ function handleGraded(): void {
             Individual
           </option>
           <option value="Curator">
-            Kurator guruhi
+            Yordamchi ustoz guruhi
           </option>
         </select>
 

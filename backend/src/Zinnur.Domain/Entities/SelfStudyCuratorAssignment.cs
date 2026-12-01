@@ -72,11 +72,11 @@ public class SelfStudyCuratorAssignment : BaseEntity
         DateTimeOffset now)
     {
         if (studentId <= 0 || curatorId <= 0)
-            throw new DomainException("O'quvchi va kurator ko'rsatilishi shart.");
+            throw new DomainException("O'quvchi va yordamchi ustoz ko'rsatilishi shart.");
         if (studentId == curatorId || studentId == backupCuratorId)
-            throw new DomainException("O'quvchi o'ziga kurator bo'la olmaydi.");
+            throw new DomainException("O'quvchi o'ziga yordamchi ustoz bo'la olmaydi.");
         if (backupCuratorId == curatorId)
-            throw new DomainException("Zaxira kurator asosiy kuratordan boshqa odam bo'lishi kerak.");
+            throw new DomainException("Zaxira yordamchi ustoz asosiy yordamchi ustozdan boshqa odam bo'lishi kerak.");
 
         return new SelfStudyCuratorAssignment
         {

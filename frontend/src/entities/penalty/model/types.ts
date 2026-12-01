@@ -35,7 +35,7 @@ const STATUS_TONES: Record<string, PenaltyTone> = {
 
 const ROLE_LABELS: Record<string, string> = {
   Teacher: 'Ustoz',
-  Assistant: 'Kurator',
+  Assistant: 'Yordamchi ustoz',
 }
 
 export function penaltyKindLabel(value: string): string {

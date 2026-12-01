@@ -182,7 +182,7 @@ public sealed class GroupChatThreadFilterTests(ZinnurApiFactory factory)
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
 
         var body = await response.Content.ReadAsStringAsync();
-        body.Should().Contain("Kurator", "javob SABABNI aytishi kerak");
+        body.Should().Contain("Yordamchi ustoz", "javob SABABNI aytishi kerak");
     }
 
     // ================================================================= birgalikda

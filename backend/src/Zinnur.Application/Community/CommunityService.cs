@@ -132,7 +132,7 @@ public sealed partial class CommunityService(
     private async Task<Viewer> RequireModeratorAsync(long userId, CancellationToken ct)
     {
         var viewer = await ResolveAsync(userId, ct).ConfigureAwait(false);
-        if (!viewer.IsModerator) throw new ForbiddenException("Faqat moderator (kurator, o'quv bo'limi).");
+        if (!viewer.IsModerator) throw new ForbiddenException("Faqat moderator (yordamchi ustoz, o'quv bo'limi).");
         return viewer;
     }
 

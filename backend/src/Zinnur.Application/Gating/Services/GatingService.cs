@@ -217,10 +217,10 @@ public sealed class GatingService(
                 "Obunangiz muddati tugagan — darslarni davom ettirish uchun obunani uzaytiring.",
 
             LessonLockReason.AwaitingReview =>
-                "Oldingi darsingizni kurator tekshirmoqda — u «o'zlashtirdi» desa bu dars ochiladi.",
+                "Oldingi darsingizni yordamchi ustoz tekshirmoqda — u «o'zlashtirdi» desa bu dars ochiladi.",
 
             LessonLockReason.NeedsWork =>
-                "Kurator oldingi darsni qayta ishlashni so'radi — izohini o'qib, darsni qayta bajaring.",
+                "Yordamchi ustoz oldingi darsni qayta ishlashni so'radi — izohini o'qib, darsni qayta bajaring.",
 
             _ => "Bu dars sizning kursingizga tegishli emas.",
         });

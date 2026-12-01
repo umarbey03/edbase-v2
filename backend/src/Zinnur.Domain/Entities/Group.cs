@@ -336,7 +336,7 @@ public class Group : BaseEntity
 
         // Kurator guruhida ustoz emas, KURATOR mas'ul
         if (IsCuratorGroup && AssistantId is null)
-            throw new DomainException("Kurator guruhi uchun kurator (yordamchi) biriktirilishi shart.");
+            throw new DomainException("Yordamchi ustoz guruhi uchun yordamchi ustoz biriktirilishi shart.");
 
         // Ustozlar guruhida darsni METODIST o'tadi (`TeacherId`); kurator
         // ham, kurator guruhiga bog'lanish ham ma'nosiz.
@@ -344,11 +344,11 @@ public class Group : BaseEntity
             throw new DomainException("Ustozlar guruhi uchun metodist biriktirilishi shart.");
 
         if (IsStaffGroup && (AssistantId is not null || CuratorGroupId is not null))
-            throw new DomainException("Ustozlar guruhiga kurator yoki kurator guruhi biriktirilmaydi.");
+            throw new DomainException("Ustozlar guruhiga yordamchi ustoz yoki yordamchi ustoz guruhi biriktirilmaydi.");
 
         // Kurator guruhi boshqa kurator guruhiga bog'lanmaydi (halqa bo'lmasin)
         if (IsCuratorGroup && CuratorGroupId is not null)
-            throw new DomainException("Kurator guruhi boshqa kurator guruhiga bog'lanmaydi.");
+            throw new DomainException("Yordamchi ustoz guruhi boshqa yordamchi ustoz guruhiga bog'lanmaydi.");
 
         // Guruh o'zini o'ziga bog'lamasin
         if (CuratorGroupId == Id && Id != 0)

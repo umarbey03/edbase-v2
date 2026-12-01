@@ -116,7 +116,7 @@ const calledMutation = useMutation({
             />
             <span
               v-if="props.notice.assistantName !== null"
-              v-text="`Kurator: ${props.notice.assistantName}`"
+              v-text="`Yordamchi ustoz: ${props.notice.assistantName}`"
             />
           </p>
         </div>

@@ -68,7 +68,7 @@ public static class NudgeTemplates
 
     private static string Title(NudgeStage stage, NudgeContext c) => stage switch
     {
-        _ when c.NeedsWork && stage is NudgeStage.Day1 or NudgeStage.Day2 => "Kurator izohi sizni kutyapti",
+        _ when c.NeedsWork && stage is NudgeStage.Day1 or NudgeStage.Day2 => "Yordamchi ustoz izohi sizni kutyapti",
         NudgeStage.Ask => "Darslar to'xtab qoldi",
         NudgeStage.Final => "Joyingiz saqlanib turibdi",
         NudgeStage.SnoozeReturn => "Eslatishimizni so'ragan edingiz",
@@ -85,12 +85,12 @@ public static class NudgeTemplates
         if (c.NeedsWork && stage is NudgeStage.Day1 or NudgeStage.Day2)
         {
             var curator = string.IsNullOrWhiteSpace(c.CuratorName)
-                ? "kuratoringiz"
-                : $"kuratoringiz {f.B(f.P(c.CuratorName))}";
+                ? "yordamchi ustozingiz"
+                : $"yordamchi ustozingiz {f.B(f.P(c.CuratorName))}";
 
             return $"🔓 {name}, {curator} {lesson ?? "darsingiz"} bo'yicha izoh qoldirgan edi."
                 + f.Gap
-                + "Ishni tuzatib qayta yuborsangiz, kurator tekshiradi va "
+                + "Ishni tuzatib qayta yuborsangiz, yordamchi ustoz tekshiradi va "
                 + f.B("keyingi dars ochiladi") + "."
                 + f.Gap
                 + "Tushunarsiz joyi bo'lsa — ilovadagi chat orqali yozing, yordam beramiz.";
@@ -143,7 +143,7 @@ public static class NudgeTemplates
                 + f.Gap
                 + (c.CompletedLessons > 0
                     ? $"O'zlashtirgan {f.B($"{N(c.CompletedLessons)} ta darsingiz")} va butun progressingiz yo'qolmaydi. "
-                    : "Kursingiz ham, kuratoringiz ham tayyor. ")
+                    : "Kursingiz ham, yordamchi ustozingiz ham tayyor. ")
                 + "Qaytishga tayyor bo'lsangiz — qaerda to'xtagan bo'lsangiz, o'sha yerdan davom etasiz."
                 + f.Gap
                 + "Biz kutamiz. 🤝",
@@ -206,13 +206,13 @@ public static class NudgeTemplates
         "🤝 <b>"
         + (string.IsNullOrWhiteSpace(curatorName)
             ? "O'quv bo'limiga xabar berdik"
-            : $"Kuratoringiz {NotificationText.Parameter(curatorName)}ga xabar berdik")
+            : $"Yordamchi ustozingiz {NotificationText.Parameter(curatorName)}ga xabar berdik")
         + "</b> — siz bilan tez orada bog'lanishadi.\n\n"
         + "Qaysi joyi qiyinligini ilovadagi chatda yozib qo'ysangiz, yordam yanada tezroq bo'ladi.";
 
     public static string OptOutReplyText() =>
         "🔕 <b>Avtomatik eslatmalar o'chirildi.</b>\n\n"
-        + "Kurator xabarlari va dars bildirishnomalari kelaveradi. "
+        + "Yordamchi ustoz xabarlari va dars bildirishnomalari kelaveradi. "
         + "Fikringizni o'zgartirsangiz — pastdagi tugmani bosing.";
 
     // ================================================================ kuratorga

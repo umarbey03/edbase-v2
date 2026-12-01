@@ -216,7 +216,7 @@ const headerError = computed(() => (headerQuery.error.value ? toUserMessage(head
                 · obuna {{ formatDateNumeric(header.subscriptionEndsAt) }} gacha
               </template>
               <template v-if="header.isBackup && header.primaryCuratorName">
-                · asosiy kurator: {{ header.primaryCuratorName }}
+                · asosiy yordamchi ustoz: {{ header.primaryCuratorName }}
               </template>
             </p>
           </div>

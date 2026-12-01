@@ -343,7 +343,7 @@ public sealed class ScheduleService(
     }
 
     private const string CuratorNoLessonsReason =
-        "Kurator guruhidan jonli dars yaratilmaydi — kurator endi 24/7 yordamchi.";
+        "Yordamchi ustoz guruhidan jonli dars yaratilmaydi — yordamchi ustoz endi 24/7 yordamchi.";
 
     private const string RegeneratedReason =
         "Jadval qoidasi o'zgardi — kelajakdagi rejalashtirilgan darslar qayta tuzildi. "

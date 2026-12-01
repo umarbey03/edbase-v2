@@ -490,7 +490,7 @@ public sealed class LessonMasteryService(
         }
 
         if (needWrite && access == Access.Read)
-            throw new ForbiddenException("Qarorni o'quvchining kuratori yoki administrator chiqaradi.");
+            throw new ForbiddenException("Qarorni o'quvchining yordamchi ustozi yoki administrator chiqaradi.");
 
         return (actor, access);
     }

@@ -76,7 +76,7 @@ const add = useMutation({
     newCuratorId.value = ''
     newCapacity.value = DEFAULT_CURATOR_CAPACITY
     await refresh(next)
-    showToast('Kurator qo‘shildi — navbatdagi o‘quvchilar unga biriktirildi')
+    showToast('Yordamchi ustoz qo‘shildi — navbatdagi o‘quvchilar unga biriktirildi')
   },
   onError: (err) => { error.value = toUserMessage(err) },
 })
@@ -142,7 +142,7 @@ function saveCapacity(member: CuratorPoolMemberDto): void {
           Avtomatik biriktirish
         </h3>
         <p class="mt-0.5 max-w-2xl text-xs text-slate-400">
-          Yangi Mustaqil o‘quvchi ro‘yxatdagi birinchi bo‘sh kuratorga o‘zi biriktiriladi. Kurator to‘lsa —
+          Yangi Mustaqil o‘quvchi ro‘yxatdagi birinchi bo‘sh yordamchi ustozga o‘zi biriktiriladi. Yordamchi ustoz to‘lsa —
           keyingisiga; hammasi to‘lsa o‘quvchi navbatda kutadi va eslatma chiqadi.
         </p>
       </div>
@@ -176,7 +176,7 @@ function saveCapacity(member: CuratorPoolMemberDto): void {
       v-if="members.length === 0"
       class="mb-3 rounded-lg border border-dashed border-line p-4 text-center text-sm text-slate-400"
     >
-      Hali kurator qo‘shilmagan — o‘quvchilar avtomatik biriktirilmaydi.
+      Hali yordamchi ustoz qo‘shilmagan — o‘quvchilar avtomatik biriktirilmaydi.
     </div>
 
     <ol
@@ -199,7 +199,7 @@ function saveCapacity(member: CuratorPoolMemberDto): void {
               {{ member.fullName }}
               <span
                 class="ml-1 text-xs font-normal text-dim"
-                v-text="member.role === 'Assistant' ? 'kurator' : 'ustoz'"
+                v-text="member.role === 'Assistant' ? 'yordamchi ustoz' : 'ustoz'"
               />
             </p>
             <p class="text-[11px] text-dim">
@@ -284,7 +284,7 @@ function saveCapacity(member: CuratorPoolMemberDto): void {
 
     <div class="flex flex-wrap items-end gap-2 border-t border-line pt-3">
       <label class="min-w-56 flex-1">
-        <span class="mb-1 block text-xs font-semibold text-slate-300">Kurator qo‘shish</span>
+        <span class="mb-1 block text-xs font-semibold text-slate-300">Yordamchi ustoz qo‘shish</span>
         <select
           v-model="newCuratorId"
           class="zn-input"
@@ -297,7 +297,7 @@ function saveCapacity(member: CuratorPoolMemberDto): void {
             :key="c.id"
             :value="c.id"
           >
-            {{ c.fullName }} · {{ c.role === 'Assistant' ? 'kurator' : 'ustoz' }}
+            {{ c.fullName }} · {{ c.role === 'Assistant' ? 'yordamchi ustoz' : 'ustoz' }}
           </option>
         </select>
       </label>

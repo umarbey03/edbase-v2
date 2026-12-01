@@ -937,7 +937,7 @@ public sealed class AssignmentService(
         return role switch
         {
             GroupStaffRole.Teacher => row.TeacherName ?? "Ustoz tayinlanmagan",
-            GroupStaffRole.Assistant => row.AssistantName ?? "Kurator tayinlanmagan",
+            GroupStaffRole.Assistant => row.AssistantName ?? "Yordamchi ustoz tayinlanmagan",
             _ => JoinGraderNames(row.TeacherName, row.AssistantName),
         };
     }
@@ -1204,7 +1204,7 @@ public sealed class AssignmentService(
         if (CanManageEverything(actor)) return;
 
         throw new ForbiddenException(
-            "Vazifani faqat o'quv bo'limi yaratadi. Ustoz va kurator "
+            "Vazifani faqat o'quv bo'limi yaratadi. Ustoz va yordamchi ustoz "
             + "topshirilgan ishlarni ko'radi va baholaydi.");
     }
 
@@ -1612,7 +1612,7 @@ public sealed class AssignmentService(
             [
                 role == GroupStaffRole.Teacher
                     ? "Bu guruhga ustoz biriktirilmagan — tekshiruvchi qilib tanlab bo'lmaydi."
-                    : "Bu guruhga kurator biriktirilmagan — tekshiruvchi qilib tanlab bo'lmaydi.",
+                    : "Bu guruhga yordamchi ustoz biriktirilmagan — tekshiruvchi qilib tanlab bo'lmaydi.",
             ],
         });
     }
@@ -1922,7 +1922,7 @@ internal static partial class AssignmentNotifyLog
     [Microsoft.Extensions.Logging.LoggerMessage(
         EventId = 7420,
         Level = Microsoft.Extensions.Logging.LogLevel.Warning,
-        Message = "Vazifa topshirildi, lekin kuratorga bildirishnoma yuborilmadi. submission={SubmissionId}")]
+        Message = "Vazifa topshirildi, lekin yordamchi ustozga bildirishnoma yuborilmadi. submission={SubmissionId}")]
     internal static partial void SubmissionNotifyFailed(
         Microsoft.Extensions.Logging.ILogger logger, Exception exception, long submissionId);
 }

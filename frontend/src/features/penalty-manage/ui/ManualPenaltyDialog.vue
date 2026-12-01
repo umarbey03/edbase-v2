@@ -106,7 +106,7 @@ const staffQuery = useQuery({
 const staffOptions = computed(() => {
   const list = (staffQuery.data.value?.items ?? [])
     .filter((user) => user.role === 'Teacher' || user.role === 'Assistant')
-    .map((user) => ({ id: user.id, name: `${user.fullName} · ${user.role === 'Teacher' ? 'Ustoz' : 'Kurator'}` }))
+    .map((user) => ({ id: user.id, name: `${user.fullName} · ${user.role === 'Teacher' ? 'Ustoz' : 'Yordamchi ustoz'}` }))
 
   // Tanlangan xodim ro'yxatdan chiqib ketmasin (qidiruv o'zgarganda).
   const picked = selected.value
@@ -184,7 +184,7 @@ function handleSubmit(): void {
     <div class="mt-3 space-y-3">
       <BaseField
         label="Xodim"
-        hint="Faqat ustoz va kurator"
+        hint="Faqat ustoz va yordamchi ustoz"
       >
         <SearchSelect
           v-model="selected"

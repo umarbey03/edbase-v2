@@ -115,5 +115,5 @@ export function calendarEvent(session: ScheduledSessionDto, now: Date): Calendar
 export function heldSummary(sessions: readonly ScheduledSessionDto[]): string {
   const teacher = sessions.filter((s) => s.type === 'Teacher' && s.status === 'Ended').length
   const assistant = sessions.filter((s) => s.type === 'Assistant' && s.status === 'Ended').length
-  return `O‘tilgan darslar — Ustoz: ${teacher} | Kurator: ${assistant}`
+  return `O‘tilgan darslar — Ustoz: ${teacher} | Yordamchi ustoz: ${assistant}`
 }

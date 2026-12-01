@@ -78,7 +78,7 @@ const save = useMutation({
     backupCuratorId: backupId.value,
   }),
   onSuccess: () => {
-    showToast('Kurator saqlandi', 'success')
+    showToast('Yordamchi ustoz saqlandi', 'success')
     formOpen.value = false
     refresh()
   },
@@ -88,7 +88,7 @@ const save = useMutation({
 const remove = useMutation({
   mutationFn: () => unassignStudentCurator(props.studentId),
   onSuccess: () => {
-    showToast('Kurator olib qo‘yildi', 'success')
+    showToast('Yordamchi ustoz olib qo‘yildi', 'success')
     refresh()
   },
   onError: (error) => showToast(toUserMessage(error), 'error'),
@@ -96,8 +96,8 @@ const remove = useMutation({
 
 async function askRemove(): Promise<void> {
   const ok = await confirm({
-    title: 'Kuratorni olib qo‘yasizmi?',
-    message: 'O‘quvchi kuratorsiz qoladi: vazifalarini hech kim tekshirmaydi va keyingi dars ochilmaydi.',
+    title: 'Yordamchi ustozni olib qo‘yasizmi?',
+    message: 'O‘quvchi yordamchi ustozsiz qoladi: vazifalarini hech kim tekshirmaydi va keyingi dars ochilmaydi.',
     confirmLabel: 'Olib qo‘yish',
     tone: 'danger',
   })
@@ -117,7 +117,7 @@ async function askRemove(): Promise<void> {
         class="text-slate-400"
       />
       <h3 class="flex-1 text-sm font-semibold text-slate-100">
-        Kurator
+        Yordamchi ustoz
       </h3>
       <BaseButton
         v-if="!formOpen && !infoQuery.isPending.value"
@@ -142,7 +142,7 @@ async function askRemove(): Promise<void> {
       @submit.prevent="save.mutate()"
     >
       <label class="block space-y-1">
-        <span class="text-xs text-slate-400">Asosiy kurator — tekshiradi va 24/7 javob beradi</span>
+        <span class="text-xs text-slate-400">Asosiy yordamchi ustoz — tekshiradi va 24/7 javob beradi</span>
         <select
           v-model="curatorId"
           required
@@ -164,7 +164,7 @@ async function askRemove(): Promise<void> {
         </select>
       </label>
       <label class="block space-y-1">
-        <span class="text-xs text-slate-400">Zaxira kurator (ixtiyoriy) — asosiy yo‘qligida</span>
+        <span class="text-xs text-slate-400">Zaxira yordamchi ustoz (ixtiyoriy) — asosiy yo‘qligida</span>
         <select
           v-model="backupId"
           class="w-full rounded-lg bg-ink-800 px-3 py-2 text-sm text-slate-100 ring-1 ring-inset ring-line"
@@ -185,7 +185,7 @@ async function askRemove(): Promise<void> {
         v-if="candidatesQuery.isSuccess.value && candidates.length === 0"
         class="text-xs text-amber-300"
       >
-        Faol kurator yoki ustoz yo‘q. Avval «Foydalanuvchilar» bo‘limida kurator qo‘shing.
+        Faol yordamchi ustoz yoki ustoz yo‘q. Avval «Foydalanuvchilar» bo‘limida yordamchi ustoz qo‘shing.
       </p>
       <div class="flex justify-end gap-2">
         <BaseButton
@@ -231,7 +231,7 @@ async function askRemove(): Promise<void> {
         <button
           type="button"
           class="rounded-md p-1 text-slate-400 hover:bg-ink-800 hover:text-rose-300"
-          aria-label="Kuratorni olib qo‘yish"
+          aria-label="Yordamchi ustozni olib qo‘yish"
           :disabled="remove.isPending.value"
           @click="askRemove()"
         >
@@ -249,7 +249,7 @@ async function askRemove(): Promise<void> {
           name="alert"
           :size="14"
         />
-        Kurator biriktirilmagan — vazifalarni hech kim tekshirmaydi.
+        Yordamchi ustoz biriktirilmagan — vazifalarni hech kim tekshirmaydi.
       </p>
 
       <details
@@ -257,7 +257,7 @@ async function askRemove(): Promise<void> {
         class="text-[11px] text-dim"
       >
         <summary class="cursor-pointer select-none">
-          Avvalgi kuratorlar ({{ history.length }})
+          Avvalgi yordamchi ustozlar ({{ history.length }})
         </summary>
         <ul class="mt-1.5 space-y-1">
           <li

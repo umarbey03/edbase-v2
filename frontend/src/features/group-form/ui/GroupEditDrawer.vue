@@ -89,7 +89,7 @@ const WEEKDAYS: DayOfWeekName[] = [
 const GROUP_TYPES: ReadonlyArray<{ value: GroupTypeName; label: string }> = [
   { value: 'Group', label: 'Guruh' },
   { value: 'Individual', label: 'Individual' },
-  { value: 'Curator', label: 'Kurator guruhi' },
+  { value: 'Curator', label: 'Yordamchi ustoz guruhi' },
   // Metodist ustoz va kuratorlarga dars o'tadi (2026-11-30).
   { value: 'Staff', label: 'Ustozlar guruhi' },
 ]
@@ -322,7 +322,7 @@ const missingCuratorOption = computed(() => {
   if (curatorCandidates.value.some((item) => item.id === current.curatorGroupId)) return null
   return {
     id: current.curatorGroupId,
-    name: current.curatorGroupName ?? 'Bog‘langan kurator guruhi',
+    name: current.curatorGroupName ?? 'Bog‘langan yordamchi ustoz guruhi',
   }
 })
 
@@ -729,11 +729,11 @@ const serverVideoStartLabel = computed(() => {
           </BaseField>
           <BaseField
             v-if="!isStaffGroup"
-            label="Kurator guruhi"
+            label="Yordamchi ustoz guruhi"
             :hint="
               isCuratorGroup
-                ? 'Kurator guruhi boshqa kurator guruhiga bog‘lanmaydi.'
-                : 'Davomat va vazifalar shu kurator guruhi orqali hisoblanadi.'
+                ? 'Yordamchi ustoz guruhi boshqa yordamchi ustoz guruhiga bog‘lanmaydi.'
+                : 'Davomat va vazifalar shu yordamchi ustoz guruhi orqali hisoblanadi.'
             "
           >
             <select
@@ -820,7 +820,7 @@ const serverVideoStartLabel = computed(() => {
           </BaseField>
           <BaseField
             v-if="!isStaffGroup"
-            label="Kurator"
+            label="Yordamchi ustoz"
           >
             <select
               v-model="forms.basic.assistantId"
@@ -874,13 +874,13 @@ const serverVideoStartLabel = computed(() => {
               class="zn-input"
             >
               <option value="Both">
-                Ustoz va kurator
+                Ustoz va yordamchi ustoz
               </option>
               <option value="Teacher">
                 Faqat ustoz
               </option>
               <option value="Assistant">
-                Faqat kurator
+                Faqat yordamchi ustoz
               </option>
             </select>
           </BaseField>
@@ -893,20 +893,20 @@ const serverVideoStartLabel = computed(() => {
           -->
           <BaseField
             label="Savollarga kim javob beradi"
-            hint="“Ustoz va kurator” — o‘quvchida ikkita alohida suhbat bo‘ladi."
+            hint="“Ustoz va yordamchi ustoz” — o‘quvchida ikkita alohida suhbat bo‘ladi."
           >
             <select
               v-model="forms.basic.questionResponderRole"
               class="zn-input"
             >
               <option value="Assistant">
-                Faqat kurator
+                Faqat yordamchi ustoz
               </option>
               <option value="Teacher">
                 Faqat ustoz
               </option>
               <option value="Both">
-                Ustoz va kurator
+                Ustoz va yordamchi ustoz
               </option>
             </select>
           </BaseField>

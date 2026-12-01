@@ -514,7 +514,7 @@ const isSelfStudy = subscription.isSelfStudy
       </span>
       <span class="min-w-0 flex-1">
         <b class="block text-base">Guruhim va aloqa</b>
-        <span class="block text-xs text-dim">Ustoz, kurator, guruhdoshlar</span>
+        <span class="block text-xs text-dim">Ustoz, yordamchi ustoz, guruhdoshlar</span>
       </span>
       <AppIcon
         name="chevron-right"
