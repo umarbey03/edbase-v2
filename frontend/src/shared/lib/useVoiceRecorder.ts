@@ -24,8 +24,8 @@ import { onBeforeUnmount, readonly, ref } from 'vue'
  * yorliq bilan. Kerak emas: Safari `audio/mp4` ni baribir qo'llaydi.
  * Ya'ni SERVERDA O'ZGARISH KERAK EMAS.
  *
- * ★ HAJM: server chegarasi ovoz uchun 10 MB. 48 kbit/s Opus'da 3 daqiqa
- * ~1.1 MB — chegaradan 9 baravar kichik. Safari bitreyt so'rovini
+ * ★ HAJM: server chegarasi ovoz uchun 10 MB. 128 kbit/s Opus'da 3 daqiqa
+ * ~2.9 MB — chegaradan 3 baravar kichik. Safari bitreyt so'rovini
  * e'tiborsiz qoldirishi mumkin, shuning uchun bo'laklar (`timeslice`)
  * hajmi YIG'IB boriladi va chegaraga yaqinlashsa yozuv o'zi to'xtaydi.
  *
@@ -63,7 +63,8 @@ const MIME_CHOICES: readonly MimeChoice[] = [
   { recorderType: 'audio/webm', fileType: 'audio/webm', extension: 'webm' },
 ]
 
-const AUDIO_BITS_PER_SECOND = 48_000
+/** 128 kbit/s mono Opus — nutq uchun deyarli asl sifat; 3 daqiqa ~2.9 MB (chegara 10 MB). */
+const AUDIO_BITS_PER_SECOND = 128_000
 const TIMESLICE_MS = 1000
 
 /** Brauzer ovoz yozishni umuman qo'llaydimi (HTTPS + API + mos format). */
@@ -166,8 +167,19 @@ export function useVoiceRecorder(options: {
 
     let acquired: MediaStream
     try {
+      // 🔴 TALAFFUZ UCHUN "TOZA" OVOZ (2026-12-02). Ilgari shovqin bosish va
+      // aks-sadoni o'chirish yoqilgan edi: ular bo'g'iz tovushlarini (ح, ض,
+      // halq harflari) va gap boshini shovqin deb kesib tashlardi —
+      // yordamchi ustoz "salomning yarmi eshitilmaydi", "harf sifati
+      // bilinmaydi" dedi. Yozish paytida karnay ishlamaydi, demak aks-sado
+      // yo'q; filtrlarsiz yozuv telefon diktofoniga yaqin chiqadi.
       acquired = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true },
+        audio: {
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: false,
+          channelCount: 1,
+        },
       })
     } catch (error) {
       if (disposed) return
