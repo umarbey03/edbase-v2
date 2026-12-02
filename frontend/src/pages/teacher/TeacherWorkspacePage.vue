@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { useQuery } from '@tanstack/vue-query'
-import { computed, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { CURATOR_WORKSPACE_KEYS, fetchWorkspaceStudents } from '@/entities/curator-workspace'
 import { StudentWorkspace, WorkspaceStudentList } from '@/features/curator-workspace'
+import { BroadcastDialog } from '@/features/teacher-inbox'
 import { useBreakpoint } from '@/shared/lib/useBreakpoint'
 import { toUserMessage } from '@/shared/api'
-import { DataStatus, PageHeader } from '@/shared/ui'
+import { AppIcon, BaseButton, DataStatus, PageHeader } from '@/shared/ui'
 
 /**
  * ════════════════════════════════════════════════════════════════════════
@@ -55,6 +56,9 @@ watch(
   { immediate: true },
 )
 
+/** Bitta ovoz/matnni bir nechta o'quvchiga (2026-12-02). */
+const broadcastOpen = ref(false)
+
 const needsActionCount = computed(() => rows.value.filter((r) => r.needsAction).length)
 
 /**
@@ -76,6 +80,25 @@ const error = computed(() => (studentsQuery.error.value ? toUserMessage(students
       :subtitle="needsActionCount > 0
         ? `${needsActionCount} ta o‘quvchi sizni kutmoqda — xabar, vazifa yoki dars qarori.`
         : 'Hammasi bajarilgan. Yangi xabar yoki vazifa kelsa shu yerda chiqadi.'"
+    >
+      <template #actions>
+        <BaseButton
+          variant="secondary"
+          size="sm"
+          @click="broadcastOpen = true"
+        >
+          <AppIcon
+            name="users"
+            :size="15"
+          />
+          Bir nechta o‘quvchiga
+        </BaseButton>
+      </template>
+    </PageHeader>
+
+    <BroadcastDialog
+      :open="broadcastOpen"
+      @close="broadcastOpen = false"
     />
 
     <DataStatus

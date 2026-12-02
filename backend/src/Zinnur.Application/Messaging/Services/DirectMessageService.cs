@@ -904,6 +904,29 @@ public sealed class DirectMessageService(
         return new MarkReadResultDto(marked, 0);
     }
 
+    /// <inheritdoc />
+    public async Task MarkAttachmentListenedAsync(
+        long userId, long attachmentId, CancellationToken ct = default)
+    {
+        var attachment = await db.DirectMessageAttachments.AsTracking()
+            .Include(a => a.Message)
+            .FirstOrDefaultAsync(a => a.Id == attachmentId, ct)
+            ?? throw new NotFoundException(nameof(DirectMessageAttachment), attachmentId);
+
+        var message = attachment.Message!;
+
+        // 🔴 Ruxsat — `OpenAttachmentAsync` dagi AYNI qoida: faqat juftlik a'zosi.
+        var peerId = userId == message.StudentId ? message.StaffId : message.StudentId;
+        await ResolvePairAsync(userId, peerId, ct);
+
+        if (attachment.Kind != AttachmentKind.Audio) return;
+        if (message.SenderId == userId) return;          // o'z ovozini eshitish hisob emas
+        if (attachment.ListenedAt is not null) return;   // birinchi vaqt saqlanadi
+
+        attachment.ListenedAt = clock.GetUtcNow();
+        await db.SaveChangesAsync(ct);
+    }
+
     // ================================================================= dars savollari
 
     /// <summary>
@@ -1224,7 +1247,7 @@ public sealed class DirectMessageService(
             .OrderBy(a => a.Position)
             .ThenBy(a => a.Id)
             .Select(a => new DirectMessageAttachmentDto(
-                a.Id, a.Kind, a.ContentType, a.FileName, a.SizeBytes, a.DurationSec))
+                a.Id, a.Kind, a.ContentType, a.FileName, a.SizeBytes, a.DurationSec, a.ListenedAt))
             .ToList();
 
     private static ValidationException Invalid(string field, string message) =>

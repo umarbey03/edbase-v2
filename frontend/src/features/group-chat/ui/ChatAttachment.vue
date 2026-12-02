@@ -6,7 +6,7 @@ import { useProtectedBlobUrl } from '@/features/lesson-media'
 import { saveBlob } from '@/shared/lib/download'
 import { formatFileSize } from '@/shared/lib/text'
 import type { GroupChatAttachmentDto } from '@/shared/types'
-import { AppIcon, BaseSpinner } from '@/shared/ui'
+import { AppIcon, BaseSpinner, VoicePlayer } from '@/shared/ui'
 
 /**
  * Chat xabariga biriktirilgan BITTA fayl (R16b).
@@ -153,12 +153,12 @@ function openZoom(): void {
         :class="props.flush ? '' : 'rounded-lg'"
       >
 
-      <audio
+      <!-- Ovoz — Telegram uslubidagi pleer (2026-12-02, `shared/ui/VoicePlayer.vue`). -->
+      <VoicePlayer
         v-else-if="isAudio"
-        class="w-full"
-        controls
-        preload="metadata"
         :src="file.url.value"
+        :cache-key="`gc-${props.attachment.id}`"
+        :duration-sec="props.attachment.durationSec"
       />
 
       <!--

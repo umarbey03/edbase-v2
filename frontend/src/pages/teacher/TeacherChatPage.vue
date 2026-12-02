@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { useAuthStore } from '@/features/auth/model/auth.store'
-import { TeacherInbox } from '@/features/teacher-inbox'
-import { PageHeader } from '@/shared/ui'
+import { BroadcastDialog, TeacherInbox } from '@/features/teacher-inbox'
+import { AppIcon, BaseButton, PageHeader } from '@/shared/ui'
 
 /**
  * "Savollar" — eski `teacher.html` dagi `#dm-hub` ("O'quvchilar savollari").
@@ -27,6 +27,9 @@ const initialPeerId = computed(() => {
   return Number.isInteger(value) && value > 0 ? value : null
 })
 
+/** Bitta ovoz/matnni bir nechta o'quvchiga (2026-12-02). */
+const broadcastOpen = ref(false)
+
 const emptyHint = computed(() =>
   auth.role === 'Teacher'
     ? 'Shaxsiy yozishmani yordamchi ustoz olib boradi. Guruhingizga yordamchi ustoz biriktirilgach, o‘quvchilar savoli unga tushadi.'
@@ -39,6 +42,25 @@ const emptyHint = computed(() =>
     <PageHeader
       title="Suhbatlar"
       subtitle="Har o‘quvchi bilan shaxsiy yozishma — matn, rasm, ovoz. Ovozli xabar ostidagi «Ovozli izoh» bilan xatolarni ovoz bilan ko‘rsating."
+    >
+      <template #actions>
+        <BaseButton
+          v-if="auth.role !== 'Teacher'"
+          variant="secondary"
+          size="sm"
+          @click="broadcastOpen = true"
+        >
+          <AppIcon
+            name="users"
+            :size="15"
+          />
+          Bir nechta o‘quvchiga
+        </BaseButton>
+      </template>
+    </PageHeader>
+    <BroadcastDialog
+      :open="broadcastOpen"
+      @close="broadcastOpen = false"
     />
     <TeacherInbox
       :empty-hint="emptyHint"

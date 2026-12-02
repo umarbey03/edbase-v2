@@ -44,6 +44,8 @@ export interface SendChatAttachmentsOptions {
   /** Ixtiyoriy izoh. Bo'sh bo'lishi MUMKIN (izohsiz surat). */
   body?: string
   channel?: GroupChatChannelName
+  /** Ilovada yozilgan ovoz davomiyligi (soniya) — faqat bitta fayl bo'lsa (2026-12-02). */
+  durationSec?: number | null
   onProgress?: (progress: UploadProgress) => void
   signal?: AbortSignal
 }
@@ -66,6 +68,9 @@ export function sendGroupChatAttachments(
   const body = options.body?.trim() ?? ''
   if (body.length > 0) form.append('body', body)
   if (options.channel !== undefined) form.append('channel', options.channel)
+  if (options.durationSec != null && options.files.length === 1) {
+    form.append('durationSec', String(Math.round(options.durationSec)))
+  }
 
   return uploadWithProgress<GroupChatMessageDto>({
     path: `/api/v1/group-chat/groups/${options.groupId}/messages/attachments`,

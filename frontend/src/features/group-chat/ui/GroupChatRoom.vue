@@ -7,7 +7,15 @@ import { useAuthStore } from '@/features/auth/model/auth.store'
 import { formatFileSize } from '@/shared/lib/text'
 import type { GroupChatChannelName } from '@/shared/types'
 import { findSensitiveWords } from '@/shared/lib/sensitive-words'
-import { AppIcon, BaseBadge, BaseSpinner, DataStatus, ImageLightbox, SensitiveWordsNotice } from '@/shared/ui'
+import {
+  AppIcon,
+  BaseBadge,
+  BaseSpinner,
+  DataStatus,
+  ImageLightbox,
+  SensitiveWordsNotice,
+  VoiceRecordButton,
+} from '@/shared/ui'
 
 import { CHAT_ATTACHMENT_MAX_FILES } from '../lib/send-chat-attachments'
 import { useGroupChatRoom } from '../model/useGroupChatRoom'
@@ -234,6 +242,21 @@ const canSubmit = computed(
     && trimmed.value.length <= GROUP_CHAT_BODY_MAX
     && room.canSend.value,
 )
+
+/* ------------------------------ ovozli xabar ------------------------------ */
+
+/**
+ * Ovozli xabar (Telegram naqshi, 2026-12-02): yozib bo'lingach DARHOL
+ * yuboriladi — yozilgan matn va tanlangan fayllarga TEGILMAYDI.
+ * Chegaralar shaxsiy yozishmadagi xodim chegarasi bilan bir xil.
+ */
+const VOICE_MAX_SECONDS = 300
+const VOICE_MAX_BYTES = 8 * 1024 * 1024
+
+async function onVoiceRecorded(file: File, durationSec: number): Promise<void> {
+  const ok = await room.sendWithFiles([file], '', durationSec)
+  if (ok) scroll.jumpToBottom()
+}
 
 /* --------------------------------- lightbox -------------------------------- */
 
@@ -646,6 +669,13 @@ watch(
             :size="19"
           />
         </button>
+
+        <VoiceRecordButton
+          :max-seconds="VOICE_MAX_SECONDS"
+          :max-bytes="VOICE_MAX_BYTES"
+          :disabled="!room.canSend.value || room.isSending.value"
+          @recorded="onVoiceRecorded"
+        />
       </div>
 
       <button

@@ -1732,6 +1732,8 @@ export interface DirectMessageAttachmentDto {
   fileName: string | null
   sizeBytes: number
   durationSec: number | null
+  /** Ovozni QABUL QILUVCHI birinchi eshitgan vaqt (2026-12-02); `null` — hali eshitilmagan. */
+  listenedAt?: string | null
 }
 
 /**

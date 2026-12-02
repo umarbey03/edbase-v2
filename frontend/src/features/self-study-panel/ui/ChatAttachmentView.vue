@@ -4,7 +4,7 @@ import { onBeforeUnmount, ref } from 'vue'
 import { fetchSelfStudyChatAttachment } from '@/entities/self-study-panel'
 import { toUserMessage } from '@/shared/api'
 import type { DirectMessageAttachmentDto } from '@/shared/types'
-import { AppIcon } from '@/shared/ui'
+import { AppIcon, VoicePlayer } from '@/shared/ui'
 
 /**
  * Nazorat ko'rinishidagi bitta biriktirma. Fayl FAQAT bosilganda olinadi:
@@ -56,12 +56,16 @@ const label = {
       :alt="attachment.fileName ?? 'Rasm'"
       class="max-h-64 rounded-lg border border-line"
     >
-    <audio
+    <div
       v-else-if="url !== null && attachment.kind === 'Audio'"
-      :src="url"
-      controls
-      class="w-full max-w-xs"
-    />
+      class="inline-block rounded-lg border border-line bg-ink-800 px-2.5 py-1 text-slate-200"
+    >
+      <VoicePlayer
+        :src="url"
+        :cache-key="`ov-${attachment.id}`"
+        :duration-sec="attachment.durationSec"
+      />
+    </div>
     <button
       v-else
       type="button"

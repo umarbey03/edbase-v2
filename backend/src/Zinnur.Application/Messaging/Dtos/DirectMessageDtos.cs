@@ -59,7 +59,8 @@ public sealed record DirectMessageAttachmentDto(
     string ContentType,
     string? FileName,
     long SizeBytes,
-    int? DurationSec);
+    int? DurationSec,
+    DateTimeOffset? ListenedAt = null);
 
 /// <summary>
 /// Xabarlar sahifasi — KEYSET (kursorli) sahifalash.

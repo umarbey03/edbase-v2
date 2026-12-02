@@ -91,7 +91,7 @@ export interface UseGroupChatRoomResult {
    * Bittasiga birlashtirilsa, chaqiruvchi "fayl bor-yo'qligiga qarab
    * qaysi yo'l ishlaydi" degan yashirin qoidani bilishi kerak bo'lardi.
    */
-  sendWithFiles: (files: readonly File[], body: string) => Promise<boolean>
+  sendWithFiles: (files: readonly File[], body: string, durationSec?: number | null) => Promise<boolean>
   markRead: () => void
   retry: () => void
   dismissNotice: () => void
@@ -444,7 +444,11 @@ export function useGroupChatRoom(options: UseGroupChatRoomOptions): UseGroupChat
    * dagining AYNAN nusxasi — foydalanuvchi ikki xil xatti-harakat
    * ko'rmasin.
    */
-  async function sendWithFiles(files: readonly File[], body: string): Promise<boolean> {
+  async function sendWithFiles(
+    files: readonly File[],
+    body: string,
+    durationSec: number | null = null,
+  ): Promise<boolean> {
     const groupId = options.groupId.value
     if (groupId === null || files.length === 0 || !canSend.value) return false
 
@@ -459,6 +463,7 @@ export function useGroupChatRoom(options: UseGroupChatRoomOptions): UseGroupChat
         files,
         body,
         channel,
+        durationSec,
         onProgress: (progress: UploadProgress) => {
           uploadPercent.value = progress.percent
         },

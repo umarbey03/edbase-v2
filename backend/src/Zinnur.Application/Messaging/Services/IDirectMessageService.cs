@@ -137,6 +137,13 @@ public interface IDirectMessageService
     /// esa baribir beriladi (yozuvchi undan foydalanmaydi).
     /// </summary>
     Task<VoiceQuotaDto> GetVoiceQuotaAsync(long userId, CancellationToken ct = default);
+
+    /// <summary>
+    /// Ovozli xabar "eshitildi" (2026-12-02, Telegram naqshi). Faqat QABUL
+    /// QILUVCHI belgilaydi; yuboruvchining o'zi yoki ovoz bo'lmagan fayl —
+    /// jimgina hech narsa qilinmaydi. Idempotent: birinchi vaqt saqlanadi.
+    /// </summary>
+    Task MarkAttachmentListenedAsync(long userId, long attachmentId, CancellationToken ct = default);
 }
 
 /// <summary>Nazorat uchun ochilgan biriktirma va u tegishli juftlik.</summary>

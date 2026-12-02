@@ -4,6 +4,7 @@ export {
   fetchLessonQuestions,
   fetchThread,
   fetchVoiceQuota,
+  markAttachmentListened,
   markConversationRead,
   sendDirectMessage,
 } from './api/direct-message-api'
