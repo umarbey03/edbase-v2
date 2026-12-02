@@ -1,13 +1,12 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 
-import { fetchDirectMessageAttachment } from '@/entities/direct-message'
+import { fetchDirectMessageAttachment, markAttachmentListened } from '@/entities/direct-message'
 import { useProtectedBlobUrl } from '@/features/lesson-media'
 import { saveBlob } from '@/shared/lib/download'
-import { formatDuration } from '@/shared/lib/useVoiceRecorder'
 import { formatFileSize } from '@/shared/lib/text'
 import type { DirectMessageAttachmentDto } from '@/shared/types'
-import { AppIcon, BaseSpinner } from '@/shared/ui'
+import { AppIcon, BaseSpinner, VoicePlayer } from '@/shared/ui'
 
 /**
  * Shaxsiy yozishma xabariga biriktirilgan BITTA fayl (2026-08-17) —
@@ -27,8 +26,22 @@ const props = withDefaults(
     editable?: boolean
     /** Ovoz ostida «Ovozli izoh» tugmasi — kurator uchun (2026-11-18). */
     reviewable?: boolean
+    /**
+     * Xabar MENIKI-mi (2026-12-02). Ovozda "eshitildi" belgisi uchun:
+     * o'zimniki — suhbatdosh eshitganmi; uniki — men eshitganmanmi.
+     */
+    mine?: boolean
+    /** Eshitilganini serverga yozish (zaxira kurator o'qish rejimida — yo'q). */
+    trackListened?: boolean
   }>(),
-  { zoomable: true, flush: false, editable: false, reviewable: false },
+  {
+    zoomable: true,
+    flush: false,
+    editable: false,
+    reviewable: false,
+    mine: false,
+    trackListened: true,
+  },
 )
 
 const emit = defineEmits<{
@@ -55,6 +68,34 @@ const file = useProtectedBlobUrl(
 
 const isImage = computed(() => props.attachment.kind === 'Image')
 const isAudio = computed(() => props.attachment.kind === 'Audio')
+
+/*
+  ★ "ESHITILDI" (Telegram naqshi, 2026-12-02). Nuqta — ovoz hali
+  eshitilmagan: o'z xabarimda suhbatdosh eshitmagan, unikida men eshitmaganman.
+  Men eshitsam nuqta DARHOL yo'qoladi va server yoziladi (sahifa 15 soniyada
+  yangilanganda ham saqlanib qoladi).
+*/
+const heardLocally = ref(false)
+watch(() => props.attachment.id, () => { heardLocally.value = false })
+
+const unplayed = computed(() =>
+  isAudio.value && !heardLocally.value && (props.attachment.listenedAt ?? null) === null,
+)
+
+const unplayedTitle = computed(() =>
+  props.mine ? 'Suhbatdosh hali eshitmagan' : 'Siz hali eshitmagansiz',
+)
+
+function onPlayed(): void {
+  if (props.mine || heardLocally.value) return
+  heardLocally.value = true
+  if (props.trackListened && (props.attachment.listenedAt ?? null) === null) {
+    markAttachmentListened(props.attachment.id).catch(() => {
+      // Tarmoq xatosi — belgi keyingi ijroda qayta yuboriladi.
+      heardLocally.value = false
+    })
+  }
+}
 
 const displayName = computed(
   () => props.attachment.fileName ?? file.fileName.value,
@@ -132,22 +173,15 @@ function openZoom(): void {
         :class="props.flush ? '' : 'rounded-lg'"
       >
 
-      <div
+      <VoicePlayer
         v-else-if="isAudio"
-        class="flex items-center gap-2"
-      >
-        <audio
-          class="w-full min-w-52"
-          controls
-          preload="metadata"
-          :src="file.url.value"
-        />
-        <!-- Brauzer yozgan WebM'da davomiylik yo'q — server saqlagan qiymat (2026-11-18). -->
-        <span
-          v-if="props.attachment.durationSec != null"
-          class="shrink-0 text-[11px] tabular-nums opacity-75"
-        >{{ formatDuration(props.attachment.durationSec) }}</span>
-      </div>
+        :src="file.url.value"
+        :cache-key="`dm-${props.attachment.id}`"
+        :duration-sec="props.attachment.durationSec"
+        :unplayed="unplayed"
+        :unplayed-title="unplayedTitle"
+        @played="onPlayed"
+      />
       <button
         v-if="isAudio && props.reviewable"
         type="button"
@@ -162,8 +196,13 @@ function openZoom(): void {
         Ovozli izoh
       </button>
 
+      <!--
+        ⚠️ `v-else` EMAS (2026-12-02): u yuqoridagi «Ovozli izoh» tugmasiga
+        bog'lanib qolgan edi va yuklab olish qatori rasm va ovoz ostida ham
+        chiqardi. Hujjat qatori — faqat rasm/ovoz bo'lmagan fayl uchun.
+      -->
       <button
-        v-else
+        v-if="!isImage && !isAudio"
         type="button"
         class="flex w-full items-center gap-2 rounded-lg bg-black/10 px-2.5 py-2 text-left transition-opacity hover:opacity-80"
         @click="download"

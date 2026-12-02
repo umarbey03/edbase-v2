@@ -831,6 +831,9 @@ namespace Zinnur.Infrastructure.Persistence.Migrations
                     b.Property<int>("Kind")
                         .HasColumnType("integer");
 
+                    b.Property<DateTimeOffset?>("ListenedAt")
+                        .HasColumnType("timestamptz");
+
                     b.Property<long>("MessageId")
                         .HasColumnType("bigint");
 

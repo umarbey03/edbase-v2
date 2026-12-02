@@ -77,6 +77,13 @@ public class DirectMessageAttachment : BaseEntity
     /// <summary>Ovoz davomiyligi (bo'lsa) — pleyer uzunlikni oldindan ko'rsatsin.</summary>
     public int? DurationSec { get; set; }
 
+    /// <summary>
+    /// Ovozli xabarni QABUL QILUVCHI birinchi marta eshitgan vaqt (2026-12-02,
+    /// Telegram'dagi "eshitildi" belgisi). Yuboruvchining o'zi eshitishi hisobga
+    /// olinmaydi. <c>null</c> — hali eshitilmagan yoki ovoz emas.
+    /// </summary>
+    public DateTimeOffset? ListenedAt { get; set; }
+
     // ---------------------------------------------------------------- xatti-harakat
 
     public void Validate()

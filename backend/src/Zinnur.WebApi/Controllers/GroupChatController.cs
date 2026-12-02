@@ -147,10 +147,15 @@ public sealed class GroupChatController(IGroupChatService chat) : ControllerBase
         [FromForm] IFormFileCollection? files,
         [FromForm] string? body,
         [FromForm] GroupChatChannel? channel,
+        [FromForm] int? durationSec,
         CancellationToken ct)
     {
         if (files is null || files.Count == 0)
             throw MediaResponse.MissingFile();
+
+        // Ilovada yozilgan ovozli xabar davomiyligi (2026-12-02) — WebM
+        // sarlavhasida yo'q. Faqat bitta fayl bo'lsa ma'noli.
+        var duration = files.Count == 1 ? durationSec : null;
 
         // Oqimlar `finally` da yopiladi: aks holda katta yuklashda
         // vaqtinchalik fayl deskriptorlari so'rov tugagach ham ushlanib
@@ -173,7 +178,9 @@ public sealed class GroupChatController(IGroupChatService chat) : ControllerBase
                     // haqiqiy tur MAZMUNDAN aniqlanadi.
                     file.ContentType,
                     stream,
-                    file.Length));
+                    file.Length,
+                    Title: null,
+                    DurationSec: duration));
             }
 
             var created = await chat.SendWithAttachmentsAsync(

@@ -1018,6 +1018,7 @@ const CHAT_FILL_STYLE = 'height: calc(100dvh - 142px - env(safe-area-inset-botto
                       :key="item.id"
                       :attachment="item"
                       editable
+                      :mine="row.message.mine"
                       @zoom="(url) => (zoomUrl = url)"
                       @edit="editAttachment"
                     />

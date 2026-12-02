@@ -170,6 +170,19 @@ public sealed class MessagesController(IDirectMessageService messages) : Control
     /// izohida).
     /// </summary>
     /// <param name="take">1..100, standart 50.</param>
+    /// <summary>
+    /// Ovozli xabar eshitildi (2026-12-02) — pleerda birinchi ijroda chaqiriladi.
+    /// </summary>
+    [HttpPost("attachments/{attachmentId:long}/listened")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> MarkListened(long attachmentId, CancellationToken ct)
+    {
+        await messages.MarkAttachmentListenedAsync(CurrentUserId, attachmentId, ct);
+        return NoContent();
+    }
+
     [HttpGet("lesson-questions")]
     [ProducesResponseType<IReadOnlyList<LessonQuestionDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]

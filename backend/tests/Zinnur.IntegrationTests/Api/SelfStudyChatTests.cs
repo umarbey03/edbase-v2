@@ -115,6 +115,54 @@ public sealed class SelfStudyChatTests(StorageBackedApiFactory factory)
         noDuration.StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }
 
+    [Fact]
+    public async Task Voice_is_marked_listened_only_by_the_recipient()
+    {
+        var (student, curator) = await SetUpAsync("ssc-chat-heard");
+        using var client = await WorldBuilder.ClientAsync(factory, student);
+        var sent = await PostVoiceAsync(client, curator.Id, 20);
+        sent.StatusCode.Should().Be(HttpStatusCode.Created, await WorldBuilder.Body(sent));
+
+        var attachmentId = await factory.WithDbAsync(db => db.DirectMessageAttachments
+            .Where(a => a.Message!.StudentId == student.Id)
+            .Select(a => a.Id)
+            .SingleAsync());
+
+        // Yuboruvchining o'zi eshitishi hisob emas.
+        (await client.PostAsync($"/api/v1/messages/attachments/{attachmentId}/listened", null))
+            .StatusCode.Should().Be(HttpStatusCode.NoContent);
+        (await ListenedAtAsync(attachmentId)).Should().BeNull();
+
+        // Begona o'quvchi — ruxsat yo'q.
+        using var admin = await WorldBuilder.AdminClientAsync(factory);
+        var outsider = await WorldBuilder.CreateUserAsync(admin, UserRole.Student, "ssc-chat-heard-begona");
+        using var stranger = await WorldBuilder.ClientAsync(factory, outsider);
+        (await stranger.PostAsync($"/api/v1/messages/attachments/{attachmentId}/listened", null))
+            .StatusCode.Should().BeOneOf(HttpStatusCode.Forbidden, HttpStatusCode.NotFound);
+        (await ListenedAtAsync(attachmentId)).Should().BeNull();
+
+        using var staff = await WorldBuilder.ClientAsync(factory, curator);
+        (await staff.PostAsync($"/api/v1/messages/attachments/{attachmentId}/listened", null))
+            .StatusCode.Should().Be(HttpStatusCode.NoContent);
+        var first = await ListenedAtAsync(attachmentId);
+        first.Should().NotBeNull();
+
+        // Idempotent — birinchi vaqt saqlanadi.
+        (await staff.PostAsync($"/api/v1/messages/attachments/{attachmentId}/listened", null))
+            .StatusCode.Should().Be(HttpStatusCode.NoContent);
+        (await ListenedAtAsync(attachmentId)).Should().Be(first);
+
+        // Yuboruvchi ham "eshitildi" ni ko'radi.
+        var thread = await client.GetStringAsync($"/api/v1/messages/conversations/{curator.Id}/messages");
+        thread.Should().Contain("\"listenedAt\":\"");
+    }
+
+    private Task<DateTimeOffset?> ListenedAtAsync(long attachmentId) =>
+        factory.WithDbAsync(db => db.DirectMessageAttachments
+            .Where(a => a.Id == attachmentId)
+            .Select(a => a.ListenedAt)
+            .SingleAsync());
+
     private static async Task<HttpResponseMessage> PostVoiceAsync(HttpClient client, long peerId, int? seconds)
     {
         var bytes = new byte[256];

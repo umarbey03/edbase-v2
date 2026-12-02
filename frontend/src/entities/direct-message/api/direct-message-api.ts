@@ -72,6 +72,15 @@ export function fetchDirectMessageAttachment(
   )
 }
 
+/**
+ * `POST /messages/attachments/{id}/listened` — ovozli xabar eshitildi
+ * (2026-12-02). Faqat qabul qiluvchida ma'noga ega; server o'z ovozini
+ * va takrorni jimgina e'tiborsiz qoldiradi.
+ */
+export function markAttachmentListened(attachmentId: number): Promise<void> {
+  return http.post<void>(`${BASE}/attachments/${attachmentId}/listened`)
+}
+
 /** `O'qildi` belgilash — idempotent (takrorda `markedCount: 0`). */
 /** `GET /messages/voice-quota` — ovoz yozish tugmasi shunga qaraydi (2026-11-18). */
 export function fetchVoiceQuota(options?: { signal?: AbortSignal }): Promise<VoiceQuotaDto> {

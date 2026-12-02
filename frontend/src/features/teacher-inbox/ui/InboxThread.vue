@@ -445,6 +445,8 @@ function submit(): void {
                   :key="item.id"
                   :attachment="item"
                   editable
+                  :mine="row.message.mine"
+                  :track-listened="!readOnly"
                   :reviewable="!row.message.mine"
                   @zoom="(url) => (zoomUrl = url)"
                   @edit="editAttachment"
