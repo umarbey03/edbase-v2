@@ -196,7 +196,54 @@ function sendOnce<T>(request: UploadRequest, token: string | null): Promise<T> {
  * qilinganda `UploadCancelledError`, boshqa hollarda `ApiError` tashlaydi —
  * ya'ni chaqiruvchi `toUserMessage(error)` bilan ishlaydi.
  */
-export async function uploadWithProgress<T>(request: UploadRequest): Promise<T> {
+/**
+ * Shundan kichik fayllar yuborishdan OLDIN xotiraga o'qib olinadi.
+ * Katta dars videolari (1 GB gacha) xotiraga ko'chirilmaydi.
+ */
+const MATERIALIZE_MAX_BYTES = 50 * 1024 * 1024
+
+/**
+ * ════════════════════════════════════════════════════════════════════
+ *  FAYLNI OLDINDAN O'QISH (2026-12-04)
+ * ════════════════════════════════════════════════════════════════════
+ *
+ * Yordamchi ustoz Android Telegram ichida telefonning "Недавние"
+ * bo'limidan diktofon faylini (m4a) tanlaganda yuborish "Serverga ulanib
+ * bo'lmadi" bilan tugardi, so'rov esa serverga UMUMAN yetib kelmasdi.
+ * Sabab: WebView fayl manbasini (content://) XHR jo'natayotgan paytda
+ * o'qiy olmaydi yoki hajmini noto'g'ri beradi.
+ *
+ * Endi kichik fayl avval xotiraga o'qiladi va shu nusxa yuboriladi.
+ * O'qib bo'lmasa — "internet" emas, ANIQ sabab va yechim aytiladi.
+ */
+async function materializeForm(form: FormData): Promise<FormData> {
+  const entries = [...form.entries()]
+  if (!entries.some(([, value]) => value instanceof File && value.size <= MATERIALIZE_MAX_BYTES)) {
+    return form
+  }
+
+  const copy = new FormData()
+  for (const [key, value] of entries) {
+    if (value instanceof File && value.size <= MATERIALIZE_MAX_BYTES) {
+      let bytes: ArrayBuffer
+      try {
+        bytes = await value.arrayBuffer()
+      } catch {
+        throw new Error(
+          `“${value.name}” faylini telefondan o‘qib bo‘lmadi. Faylni “Мои файлы” / `
+          + '“Файлы” ilovasi orqali (Загрузки yoki Диктофон papkasidan) qayta tanlang.',
+        )
+      }
+      copy.append(key, new File([bytes], value.name, { type: value.type }), value.name)
+    } else {
+      copy.append(key, value)
+    }
+  }
+  return copy
+}
+
+export async function uploadWithProgress<T>(original: UploadRequest): Promise<T> {
+  const request: UploadRequest = { ...original, form: await materializeForm(original.form) }
   const token = getAccessToken()
 
   try {
