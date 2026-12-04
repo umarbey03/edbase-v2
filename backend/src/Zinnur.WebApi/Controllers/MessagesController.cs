@@ -183,6 +183,18 @@ public sealed class MessagesController(IDirectMessageService messages) : Control
         return NoContent();
     }
 
+    /// <summary>O'z xabarini o'chirish — 24 soat ichida (2026-12-04).</summary>
+    [HttpDelete("{messageId:long}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> DeleteMessage(long messageId, CancellationToken ct)
+    {
+        await messages.DeleteMessageAsync(CurrentUserId, messageId, ct);
+        return NoContent();
+    }
+
     [HttpGet("lesson-questions")]
     [ProducesResponseType<IReadOnlyList<LessonQuestionDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]

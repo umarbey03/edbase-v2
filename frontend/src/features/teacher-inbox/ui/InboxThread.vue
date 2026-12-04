@@ -4,6 +4,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 
 import {
   DM_BODY_MAX,
+  fetchDirectMessageAttachment,
   fetchThread,
   markConversationRead,
   sendDirectMessage,
@@ -12,6 +13,7 @@ import {
   DirectAttachment,
   DM_ATTACHMENT_MAX_FILES,
   sendDirectMessageAttachments,
+  useMessageActions,
   VoiceMessageButton,
 } from '@/features/direct-message'
 import { ChatDaySeparator, ChatNotice } from '@/features/group-chat'
@@ -22,9 +24,10 @@ import { toUserMessage } from '@/shared/api'
 import { formatDayLabel, formatTime } from '@/shared/lib/datetime'
 import { formatFileSize } from '@/shared/lib/text'
 import type { ConversationDto, DirectMessageDto, MessagePageDto } from '@/shared/types'
-import { AppIcon, DataStatus, ImageLightbox } from '@/shared/ui'
+import { AppIcon, ContextMenu, DataStatus, ImageLightbox } from '@/shared/ui'
 
 import type { InboxTimelineExtra } from '../model/timeline'
+import BroadcastDialog from './BroadcastDialog.vue'
 
 /**
  * Ochilgan yozishma — eski `#dm-msgs` + `#dm-form`.
@@ -185,6 +188,39 @@ const pendingFiles = ref<File[]>([])
 const attachmentError = ref<string | null>(null)
 const uploadPercent = ref<number | null>(null)
 const zoomUrl = ref<string | null>(null)
+
+/*
+  ★ XABAR MENYUSI (2026-12-04): uzoq bosish / o'ng tugma — nusxa olish,
+  ovozni boshqa o'quvchilarga yuborish, o'z xabarini o'chirish.
+*/
+const broadcastOpen = ref(false)
+const shareVoice = ref<{ file: File, durationSec: number } | null>(null)
+
+const actions = useMessageActions({
+  readOnly: () => readOnly.value,
+  onShare: (attachment) => {
+    void fetchDirectMessageAttachment(attachment.id)
+      .then((downloaded) => {
+        const name = attachment.fileName ?? downloaded.fileName
+        shareVoice.value = {
+          file: new File([downloaded.blob], name, { type: downloaded.blob.type || attachment.contentType }),
+          durationSec: attachment.durationSec ?? 0,
+        }
+        broadcastOpen.value = true
+      })
+      .catch((error: unknown) => {
+        sendError.value = toUserMessage(error)
+      })
+  },
+  onDeleted: () => {
+    void threadQuery.refetch()
+  },
+})
+
+function closeBroadcast(): void {
+  broadcastOpen.value = false
+  shareVoice.value = null
+}
 
 function pickFiles(): void {
   fileInput.value?.click()
@@ -417,12 +453,13 @@ function submit(): void {
             :class="row.message.mine ? 'justify-end' : 'justify-start'"
           >
             <div
-              class="max-w-[82%] rounded-2xl px-3.5 py-2"
+              class="max-w-[82%] select-none rounded-2xl px-3.5 py-2 [-webkit-touch-callout:none] sm:select-text"
               :class="
                 row.message.mine
                   ? 'bg-brand-500 text-on-brand'
                   : 'border border-line bg-ink-950 text-slate-100'
               "
+              v-bind="actions.bindMessage(row.message)"
             >
               <!-- Savol qaysi kurs darsidan yozilgani (eski `📖 …` qatori). -->
               <p
@@ -693,6 +730,17 @@ function submit(): void {
       :file-name="editName"
       @close="closeEditor"
       @done="onEdited"
+    />
+    <ContextMenu
+      :at="actions.menuAt.value"
+      :items="actions.menuItems.value"
+      @select="actions.selectMenu"
+      @close="actions.closeMenu"
+    />
+    <BroadcastDialog
+      :open="broadcastOpen"
+      :initial-voice="shareVoice"
+      @close="closeBroadcast"
     />
     <VoiceReviewer
       :source="reviewSource"

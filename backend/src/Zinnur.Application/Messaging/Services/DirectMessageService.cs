@@ -927,6 +927,46 @@ public sealed class DirectMessageService(
         await db.SaveChangesAsync(ct);
     }
 
+    /// <summary>Xabarni shu muddat ichida o'chirish mumkin (2026-12-04).</summary>
+    public static readonly TimeSpan DeleteWindow = TimeSpan.FromHours(24);
+
+    /// <inheritdoc />
+    public async Task DeleteMessageAsync(long userId, long messageId, CancellationToken ct = default)
+    {
+        var message = await db.DirectMessages.AsTracking()
+            .Include(m => m.Attachments)
+            .FirstOrDefaultAsync(m => m.Id == messageId, ct)
+            ?? throw new NotFoundException(nameof(DirectMessage), messageId);
+
+        if (message.SenderId != userId)
+            throw new ForbiddenException("Faqat o'z xabaringizni o'chira olasiz.");
+
+        if (clock.GetUtcNow() - message.SentAt > DeleteWindow)
+        {
+            throw new ConflictException(
+                "Xabarni faqat yuborilganidan keyin 24 soat ichida o'chirish mumkin.");
+        }
+
+        var keys = message.Attachments.Select(a => a.ObjectKey).ToList();
+
+        db.DirectMessages.Remove(message);
+        await db.SaveChangesAsync(ct);
+
+        // Ombor — bazadan KEYIN: o'chirish xato bersa ham xabar yo'qoldi,
+        // yetim obyektni saqlash muddati tozalovchisi baribir oladi.
+        foreach (var key in keys)
+        {
+            try
+            {
+                await storage.DeleteAsync(key, ct);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                DirectMessageAttachmentLog.OrphanedObject(logger, ex, key);
+            }
+        }
+    }
+
     // ================================================================= dars savollari
 
     /// <summary>

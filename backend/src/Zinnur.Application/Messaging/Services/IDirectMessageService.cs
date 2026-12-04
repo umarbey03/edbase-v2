@@ -144,6 +144,14 @@ public interface IDirectMessageService
     /// jimgina hech narsa qilinmaydi. Idempotent: birinchi vaqt saqlanadi.
     /// </summary>
     Task MarkAttachmentListenedAsync(long userId, long attachmentId, CancellationToken ct = default);
+
+    /// <summary>
+    /// O'z xabarini o'chirish (2026-12-04, Telegram naqshi). Faqat YUBORUVCHI
+    /// va faqat <see cref="DirectMessageService.DeleteWindow"/> ichida —
+    /// yozishma tarixi keyinchalik jimgina o'zgarmasin. Fayllar ombordan
+    /// ham o'chiriladi.
+    /// </summary>
+    Task DeleteMessageAsync(long userId, long messageId, CancellationToken ct = default);
 }
 
 /// <summary>Nazorat uchun ochilgan biriktirma va u tegishli juftlik.</summary>

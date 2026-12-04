@@ -157,6 +157,45 @@ public sealed class SelfStudyChatTests(StorageBackedApiFactory factory)
         thread.Should().Contain("\"listenedAt\":\"");
     }
 
+    [Fact]
+    public async Task Only_the_sender_deletes_a_message_and_only_within_a_day()
+    {
+        var (student, curator) = await SetUpAsync("ssc-chat-delete");
+        using var client = await WorldBuilder.ClientAsync(factory, student);
+        (await PostVoiceAsync(client, curator.Id, 15)).StatusCode.Should().Be(HttpStatusCode.Created);
+        var text = await client.PostAsJsonAsync(
+            $"/api/v1/messages/conversations/{curator.Id}/messages", new { body = "Eski xabar" });
+        text.StatusCode.Should().Be(HttpStatusCode.Created);
+
+        var ids = await factory.WithDbAsync(db => db.DirectMessages
+            .Where(m => m.StudentId == student.Id)
+            .OrderBy(m => m.Id)
+            .Select(m => m.Id)
+            .ToListAsync());
+        var voiceId = ids[0];
+        var oldId = ids[1];
+
+        using var staff = await WorldBuilder.ClientAsync(factory, curator);
+        (await staff.DeleteAsync($"/api/v1/messages/{voiceId}"))
+            .StatusCode.Should().Be(HttpStatusCode.Forbidden, "boshqaning xabari");
+
+        (await client.DeleteAsync($"/api/v1/messages/{voiceId}"))
+            .StatusCode.Should().Be(HttpStatusCode.NoContent);
+        (await factory.WithDbAsync(db => db.DirectMessageAttachments
+            .CountAsync(a => a.Message!.StudentId == student.Id))).Should().Be(0);
+
+        await factory.WithDbAsync(async db =>
+        {
+            var old = await db.DirectMessages.SingleAsync(m => m.Id == oldId);
+            old.SentAt = DateTimeOffset.UtcNow.AddHours(-25);
+            return await db.SaveChangesAsync();
+        });
+        (await client.DeleteAsync($"/api/v1/messages/{oldId}"))
+            .StatusCode.Should().Be(HttpStatusCode.Conflict, "24 soatdan keyin o'chirilmaydi");
+        (await client.DeleteAsync("/api/v1/messages/999999999"))
+            .StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
     private Task<DateTimeOffset?> ListenedAtAsync(long attachmentId) =>
         factory.WithDbAsync(db => db.DirectMessageAttachments
             .Where(a => a.Id == attachmentId)

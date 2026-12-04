@@ -22,6 +22,7 @@ import {
   DirectAttachment,
   DM_ATTACHMENT_MAX_FILES,
   sendDirectMessageAttachments,
+  useMessageActions,
   VoiceMessageButton,
 } from '@/features/direct-message'
 import {
@@ -37,7 +38,7 @@ import { toUserMessage } from '@/shared/api'
 import { formatTime } from '@/shared/lib/datetime'
 import { formatFileSize } from '@/shared/lib/text'
 import type { ConversationDto, GroupChatThreadDto } from '@/shared/types'
-import { AppIcon, BaseAvatar, DataStatus, EmptyState, ImageLightbox } from '@/shared/ui'
+import { AppIcon, BaseAvatar, ContextMenu, DataStatus, EmptyState, ImageLightbox } from '@/shared/ui'
 
 /**
  * ============================================================================
@@ -281,6 +282,13 @@ const fileInput = ref<HTMLInputElement | null>(null)
 const attachmentError = ref<string | null>(null)
 const uploadPercent = ref<number | null>(null)
 const zoomUrl = ref<string | null>(null)
+
+/* Xabar menyusi (2026-12-04): nusxa olish, o'z xabarini 24 soat ichida o'chirish. */
+const actions = useMessageActions({
+  onDeleted: () => {
+    void threadQuery.refetch()
+  },
+})
 
 /*
   ★ OVOZ VA RASM TAHRIRI (24/7 chat, 2026-11-18). Ovozli xabar ham, tahrirlangan
@@ -979,12 +987,13 @@ const CHAT_FILL_STYLE = 'height: calc(100dvh - 142px - env(safe-area-inset-botto
                   `text-on-brand` orqali temaga moslashadi.
                 -->
                 <div
-                  class="max-w-[82%] rounded-2xl px-3.5 py-2"
+                  class="max-w-[82%] select-none rounded-2xl px-3.5 py-2 [-webkit-touch-callout:none] sm:select-text"
                   :class="
                     row.message.mine
                       ? 'bg-brand-500 text-on-brand'
                       : 'border border-line bg-ink-900 text-slate-100'
                   "
+                  v-bind="actions.bindMessage(row.message)"
                 >
                   <!--
                     Ikkilamchi matnlar (dars konteksti, vaqt) O'Z xabarimda
@@ -1258,6 +1267,12 @@ const CHAT_FILL_STYLE = 'height: calc(100dvh - 142px - env(safe-area-inset-botto
       />
 
       <!-- Rasm kattalashtirish — `GroupChatRoom` dagi AYNI komponent. -->
+      <ContextMenu
+        :at="actions.menuAt.value"
+        :items="actions.menuItems.value"
+        @select="actions.selectMenu"
+        @close="actions.closeMenu"
+      />
       <ImageLightbox
         :src="zoomUrl"
         @close="zoomUrl = null"
