@@ -87,7 +87,16 @@ export function createAssignmentFormState(assignment: AssignmentDto | null): Ass
     formats:
       assignment !== null ? parseAnswerFormats(assignment.allowedFormats) : [...DEFAULT_FORMATS],
     imageKey: assignment?.imageKey ?? null,
-    graderRole: assignment?.graderRole ?? null,
+    /*
+      🔴 Kurs vazifasida DOIM `null` (2026-12-04): R33 dan oldin yaratilgan kurs
+      vazifalarida bazada eski qiymat qolgan edi; forma uni yashirib, lekin
+      saqlashda qayta yuborardi va server 409 berardi — kurs vazifasini
+      umuman tahrirlab bo'lmasdi ("Kurs vazifasiga alohida tekshiruvchi
+      tayinlanmaydi").
+    */
+    graderRole: assignment !== null && assignment.groupId !== null
+      ? assignment.graderRole ?? null
+      : null,
   }
 }
 
@@ -210,7 +219,10 @@ export function changedAssignmentFields(
   // R33 — tekshiruvchi almashishi baholash NAVBATINI ko'chiradi, ya'ni bu
   // tasdiq oynasida ALBATTA ko'rinishi kerak: ustoz ochiq turgan ishini
   // yo'qotishi mumkin.
-  if ((assignment.graderRole ?? null) !== (next.graderRole ?? null)) changes.push('Tekshiruvchi')
+  // Kurs vazifasida tanlov yo'q — eski qiymatni tozalash "o'zgarish" emas.
+  if (assignment.groupId !== null && (assignment.graderRole ?? null) !== (next.graderRole ?? null)) {
+    changes.push('Tekshiruvchi')
+  }
 
   return changes
 }
