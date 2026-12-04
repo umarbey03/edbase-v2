@@ -81,6 +81,11 @@ export function markAttachmentListened(attachmentId: number): Promise<void> {
   return http.post<void>(`${BASE}/attachments/${attachmentId}/listened`)
 }
 
+/** `DELETE /messages/{id}` — o'z xabarini 24 soat ichida o'chirish (2026-12-04). */
+export function deleteDirectMessage(messageId: number): Promise<void> {
+  return http.delete<void>(`${BASE}/${messageId}`)
+}
+
 /** `O'qildi` belgilash — idempotent (takrorda `markedCount: 0`). */
 /** `GET /messages/voice-quota` — ovoz yozish tugmasi shunga qaraydi (2026-11-18). */
 export function fetchVoiceQuota(options?: { signal?: AbortSignal }): Promise<VoiceQuotaDto> {

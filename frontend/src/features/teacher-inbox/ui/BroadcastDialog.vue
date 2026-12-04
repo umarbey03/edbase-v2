@@ -23,7 +23,14 @@ import { AppIcon, BaseButton, BaseModal, VoicePlayer, VoiceRecordButton } from '
  *   chaqiriladi. Biri xato bersa, qolganlari to'xtamaydi — oxirida kimga
  *   yetmagani ro'yxat bo'lib chiqadi.
  */
-const props = defineProps<{ open: boolean }>()
+const props = withDefaults(
+  defineProps<{
+    open: boolean
+    /** Chatdagi ovozni ulashish (2026-12-04): oyna shu ovoz bilan ochiladi. */
+    initialVoice?: { file: File, durationSec: number } | null
+  }>(),
+  { initialVoice: null },
+)
 const emit = defineEmits<{ close: [] }>()
 
 const queryClient = useQueryClient()
@@ -159,6 +166,12 @@ watch(
     selected.value = new Set()
     body.value = ''
     dropVoice()
+    if (props.initialVoice !== null) {
+      voice.value = {
+        ...props.initialVoice,
+        url: URL.createObjectURL(props.initialVoice.file),
+      }
+    }
     sentCount.value = 0
     failures.value = []
   },

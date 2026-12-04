@@ -1,4 +1,5 @@
 export {
+  deleteDirectMessage,
   fetchConversations,
   fetchDirectMessageAttachment,
   fetchLessonQuestions,
