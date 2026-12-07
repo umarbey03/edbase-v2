@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 
 import { fetchGroupChatAttachment } from '@/entities/group-chat'
 import { useProtectedBlobUrl } from '@/features/lesson-media'
 import { saveBlob } from '@/shared/lib/download'
+import { useInViewOnce } from '@/shared/lib/useInViewOnce'
 import { formatFileSize } from '@/shared/lib/text'
 import type { GroupChatAttachmentDto } from '@/shared/types'
 import { AppIcon, BaseSpinner, VoicePlayer } from '@/shared/ui'
@@ -59,10 +60,15 @@ const props = withDefaults(
 
 const emit = defineEmits<{ zoom: [url: string] }>()
 
+/* ★ 2026-12-07: ko'ringanda yuklanadi va telefonda saqlanadi (`DirectAttachment` dagi kabi). */
+const root = ref<HTMLElement | null>(null)
+const inView = useInViewOnce(root)
+
 const file = useProtectedBlobUrl(
   'group-chat-attachment',
   () => props.attachment.id,
   (id, options) => fetchGroupChatAttachment(id, options),
+  { persist: true, active: () => inView.value },
 )
 
 const isImage = computed(() => props.attachment.kind === 'Image')
@@ -91,7 +97,10 @@ function openZoom(): void {
 </script>
 
 <template>
-  <div :class="props.flush ? '' : 'mt-1 first:mt-0'">
+  <div
+    ref="root"
+    :class="props.flush ? '' : 'mt-1 first:mt-0'"
+  >
     <div
       v-if="file.isPending.value"
       class="flex items-center gap-2 rounded-lg bg-black/10 px-2.5 py-3 text-[11px]"

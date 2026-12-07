@@ -4,6 +4,7 @@ import { computed, ref, watch } from 'vue'
 import { fetchDirectMessageAttachment, markAttachmentListened } from '@/entities/direct-message'
 import { useProtectedBlobUrl } from '@/features/lesson-media'
 import { saveBlob } from '@/shared/lib/download'
+import { useInViewOnce } from '@/shared/lib/useInViewOnce'
 import { formatFileSize } from '@/shared/lib/text'
 import type { DirectMessageAttachmentDto } from '@/shared/types'
 import { AppIcon, BaseSpinner, VoicePlayer } from '@/shared/ui'
@@ -60,10 +61,18 @@ function edit(): void {
   if (blob !== null) emit('edit', blob, displayName.value)
 }
 
+/*
+  ★ 2026-12-07: fayl faqat xabar ekranga yaqinlashganda yuklanadi va telefonda
+  saqlanadi — chat har ochilganda hamma narsa qayta yuklanmaydi.
+*/
+const root = ref<HTMLElement | null>(null)
+const inView = useInViewOnce(root)
+
 const file = useProtectedBlobUrl(
   'direct-message-attachment',
   () => props.attachment.id,
   (id, options) => fetchDirectMessageAttachment(id, options),
+  { persist: true, active: () => inView.value },
 )
 
 const isImage = computed(() => props.attachment.kind === 'Image')
@@ -113,7 +122,10 @@ function openZoom(): void {
 </script>
 
 <template>
-  <div :class="props.flush ? '' : 'mt-1 first:mt-0'">
+  <div
+    ref="root"
+    :class="props.flush ? '' : 'mt-1 first:mt-0'"
+  >
     <div
       v-if="file.isPending.value"
       class="flex items-center gap-2 rounded-lg bg-black/10 px-2.5 py-3 text-[11px]"
