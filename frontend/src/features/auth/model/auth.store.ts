@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { computed, ref, shallowRef } from 'vue'
+import { computed, ref, shallowRef, watch } from 'vue'
 
 import {
   fetchMe,
@@ -13,6 +13,7 @@ import {
 } from '@/entities/user'
 import type { User } from '@/entities/user'
 import { clearTokens, getRefreshToken, onAuthExpired, refreshAccessToken, setTokens } from '@/shared/api'
+import { clearFileCache, setFileCacheScope } from '@/shared/lib/file-cache'
 import type {
   AuthResponse,
   PhoneCodeResponse,
@@ -31,6 +32,12 @@ import type {
 export const useAuthStore = defineStore('auth', () => {
   // `shallowRef` — `User` oddiy o'zgarmas obyekt, chuqur proksi shart emas.
   const user = shallowRef<User | null>(null)
+
+  /*
+    Chat fayllari keshi (2026-12-07) — faqat kirgan foydalanuvchiga va
+    faqat o'zining alohida keshiga yoziladi (`shared/lib/file-cache.ts`).
+  */
+  watch(user, (current) => setFileCacheScope(current?.id ?? null), { immediate: true })
   const isReady = ref(false)
 
   // Sahifa yangilanganda bir nechta guard bir vaqtda `bootstrap()` chaqirishi mumkin —
@@ -121,6 +128,9 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function logout(): Promise<void> {
+    // Tizimdan chiqqan foydalanuvchining saqlangan chat fayllari telefonda qolmasin.
+    const leaving = user.value?.id
+    if (leaving !== undefined) void clearFileCache(leaving)
     try {
       await logoutRequest()
     } catch {

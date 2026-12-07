@@ -2,6 +2,8 @@ import { useQuery } from '@tanstack/vue-query'
 import { computed, onScopeDispose, ref, watch } from 'vue'
 import type { ComputedRef, Ref } from 'vue'
 
+import { readCachedFile, withDownloadSlot, writeCachedFile } from '@/shared/lib/file-cache'
+
 import { toUserMessage } from '@/shared/api'
 import type { DownloadedFile } from '@/shared/api'
 
@@ -53,8 +55,29 @@ export function useProtectedBlobUrl(
   cacheKey: string,
   id: () => number | null,
   fetcher: (id: number, options: { signal?: AbortSignal }) => Promise<DownloadedFile>,
+  options: {
+    /**
+     * Chat fayli (2026-12-07): telefonda saqlanadi va bir vaqtda ko'pi bilan
+     * 3 ta yuklanadi (`shared/lib/file-cache.ts`).
+     */
+    persist?: boolean
+    /** `false` bo'lsa hali yuklanmaydi (masalan xabar ekranda emas). */
+    active?: () => boolean
+  } = {},
 ): ProtectedBlob {
-  const enabled = computed(() => id() !== null)
+  const enabled = computed(() => id() !== null && (options.active?.() ?? true))
+
+  async function load(current: number, signal: AbortSignal): Promise<DownloadedFile> {
+    if (options.persist !== true) return fetcher(current, { signal })
+
+    const key = `${cacheKey}:${current}`
+    const cached = await readCachedFile(key)
+    if (cached !== null) return cached
+
+    const downloaded = await withDownloadSlot(() => fetcher(current, { signal }), signal)
+    void writeCachedFile(key, downloaded)
+    return downloaded
+  }
 
   /*
     Blob TanStack Query keshida yashaydi: bitta fayl ikki joyda ochilsa
@@ -67,7 +90,7 @@ export function useProtectedBlobUrl(
       const current = id()
       // `enabled` tufayli bu holat yuz bermaydi; tur xavfsizligi uchun.
       if (current === null) throw new Error('Fayl tanlanmagan.')
-      return fetcher(current, { signal })
+      return load(current, signal)
     },
     enabled,
     staleTime: Number.POSITIVE_INFINITY,
@@ -100,7 +123,8 @@ export function useProtectedBlobUrl(
     url,
     fileName: computed(() => query.data.value?.fileName ?? 'fayl'),
     blob: computed(() => query.data.value?.blob ?? null),
-    isPending: computed(() => enabled.value && query.isPending.value),
+    // Hali ekranga chiqmagan (`active` false) fayl ham "yuklanmoqda" joyini egallaydi.
+    isPending: computed(() => id() !== null && query.isPending.value),
     isFetching: computed(() => query.isFetching.value),
     errorMessage: computed(() =>
       query.error.value !== null ? toUserMessage(query.error.value) : null,

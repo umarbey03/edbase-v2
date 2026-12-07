@@ -203,6 +203,44 @@ public sealed class SelfStudyMasteryTests(ZinnurApiFactory factory)
     }
 
     [Fact]
+    public async Task Admin_unlocked_lesson_shows_its_homework_and_test()
+    {
+        var s = await SetUpAsync("ssm-unlock-content");
+        using var admin = await WorldBuilder.AdminClientAsync(factory);
+        using var student = await WorldBuilder.ClientAsync(factory, s.Student);
+
+        // 3-darsning testi (hali yechilmagan) — Mim darsidagi holat.
+        var testId = await factory.WithDbAsync(async db =>
+        {
+            var test = new Test
+            {
+                Title = "3-dars testi",
+                Kind = TestKind.Lesson,
+                ModuleLessonId = s.LessonIds[2],
+                IsPublished = true,
+            };
+            db.Tests.Add(test);
+            await db.SaveChangesAsync();
+            return test.Id;
+        });
+
+        // O'quvchi 1-darsda, 2-dars yopiq — 3-dars qo'lda ochiladi.
+        var unlock = await admin.PutAsJsonAsync(
+            UnlockUri(s, s.LessonIds[2]), new { unlocked = true, reason = "Video yuklashda muammo bo'lgani uchun ochildi" });
+        unlock.StatusCode.Should().Be(HttpStatusCode.OK, await WorldBuilder.Body(unlock));
+
+        var tests = await student.GetFromJsonAsync<JsonElement>("/api/v1/tests/available");
+        tests.EnumerateArray().Select(t => t.GetProperty("id").GetInt64())
+            .Should().Contain(testId, "qo'lda ochilgan darsning testi ko'rinishi kerak");
+
+        var mine = await student.GetFromJsonAsync<JsonElement>("/api/v1/assignments/mine");
+        var homework = mine.EnumerateArray()
+            .Single(a => a.GetProperty("moduleLessonId").ValueKind == JsonValueKind.Number
+                      && a.GetProperty("moduleLessonId").GetInt64() == s.LessonIds[2]);
+        homework.GetProperty("canSubmit").GetBoolean().Should().BeTrue(await WorldBuilder.Body(unlock));
+    }
+
+    [Fact]
     public async Task Group_students_keep_their_rule()
     {
         var s = await SetUpAsync("ssm-group");
