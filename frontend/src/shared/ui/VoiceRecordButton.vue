@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 
 import { formatDuration, isVoiceRecordingSupported, useVoiceRecorder } from '@/shared/lib/useVoiceRecorder'
 
@@ -51,6 +51,25 @@ const dragY = ref(0)
 
 let discard = false
 
+/*
+  ★ KO'RINADIGAN ESLATMA (2026-12-11). Ilgari sabab faqat `title` da edi —
+  telefonda u umuman ko'rinmaydi. O'quvchi: "gapirib turganimda to'xtab
+  qoldi, davomini yuboray desam tugma bosilmadi" — aslida 1:30 chegarasi va
+  kunlik limit edi, lekin buni hech narsa aytmagan.
+*/
+const notice = ref<string | null>(null)
+let noticeTimer: ReturnType<typeof setTimeout> | null = null
+
+function showNotice(text: string): void {
+  notice.value = text
+  if (noticeTimer !== null) clearTimeout(noticeTimer)
+  noticeTimer = setTimeout(() => { notice.value = null }, 6000)
+}
+
+onBeforeUnmount(() => {
+  if (noticeTimer !== null) clearTimeout(noticeTimer)
+})
+
 const recorder = useVoiceRecorder({
   get maxSeconds() { return props.maxSeconds },
   get maxBytes() { return props.maxBytes },
@@ -61,10 +80,19 @@ const recorder = useVoiceRecorder({
       return
     }
     // Tasodifiy bosish (1 soniyadan qisqa) — xabar emas.
-    if (result.durationSeconds < 1) return
+    if (result.durationSeconds < 1) {
+      showNotice('Juda qisqa. Tugmani bosib turib gapiring yoki bir marta bosib, keyin «➤» ni bosing.')
+      return
+    }
+    if (recorder.autoStopped.value) {
+      showNotice(`Ovozli xabar ${formatDuration(props.maxSeconds)} gacha bo‘ladi — yozuv shu yerda to‘xtadi va yuborildi.`)
+    }
     emit('recorded', result.file, Math.round(result.durationSeconds))
   },
 })
+
+/** Oxirgi 10 soniya — vaqt qizarib, tugashi yaqinligini bildiradi. */
+const nearLimit = computed(() => props.maxSeconds - recorder.elapsedSeconds.value <= 10)
 
 const supported = isVoiceRecordingSupported()
 const blocked = computed(() => props.disabled || props.blockedReason !== null)
@@ -94,6 +122,7 @@ function resetDrag(): void {
 
 function begin(next: Mode): void {
   discard = false
+  notice.value = null
   recorder.clearError()
   mode.value = next
   void recorder.start()
@@ -114,7 +143,11 @@ function cancel(): void {
 }
 
 function onPointerDown(event: PointerEvent): void {
-  if (event.button !== 0 || mode.value !== 'idle' || blocked.value) return
+  if (event.button !== 0 || mode.value !== 'idle') return
+  if (blocked.value) {
+    if (props.blockedReason !== null) showNotice(props.blockedReason)
+    return
+  }
   event.preventDefault()
   ;(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId)
   pointerId = event.pointerId
@@ -194,7 +227,10 @@ const buttonTitle = computed(() =>
       aria-live="polite"
     >
       <span class="size-2 shrink-0 animate-pulse rounded-full bg-rose-400" />
-      <span class="text-sm tabular-nums text-rose-100">
+      <span
+        class="text-sm tabular-nums"
+        :class="nearLimit ? 'font-semibold text-rose-300' : 'text-rose-100'"
+      >
         {{ formatDuration(recorder.elapsedSeconds.value) }} / {{ formatDuration(props.maxSeconds) }}
       </span>
       <span
@@ -245,9 +281,11 @@ const buttonTitle = computed(() =>
           ? 'scale-110 bg-rose-500 text-white'
           : mode === 'locked'
             ? 'bg-brand-500 text-on-brand hover:bg-brand-600'
-            : 'text-slate-300 hover:bg-ink-800 hover:text-slate-100'
+            : blocked
+              ? 'text-slate-500 opacity-60'
+              : 'text-slate-300 hover:bg-ink-800 hover:text-slate-100'
       "
-      :disabled="mode === 'idle' && blocked"
+      :disabled="mode === 'idle' && props.disabled"
       :aria-label="buttonLabel"
       :title="buttonTitle"
       @pointerdown="onPointerDown"
@@ -269,6 +307,14 @@ const buttonTitle = computed(() =>
       role="alert"
     >
       {{ recorder.errorMessage.value }}
+    </p>
+    <p
+      v-else-if="notice !== null && mode === 'idle'"
+      class="absolute bottom-full right-0 mb-2 w-64 rounded-lg bg-ink-900 p-2 text-[11px] text-amber-200 shadow-lg ring-1 ring-line"
+      role="status"
+      @click="notice = null"
+    >
+      {{ notice }}
     </p>
   </div>
 </template>

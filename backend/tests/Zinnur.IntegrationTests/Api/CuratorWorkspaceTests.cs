@@ -5,6 +5,7 @@ using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using Zinnur.Application.Assignments.Dtos;
 using Zinnur.Application.CuratorWorkspace;
+using Zinnur.Application.Telegram;
 using Zinnur.Domain.Entities;
 using Zinnur.Domain.Enums;
 using Zinnur.IntegrationTests.Infrastructure;
@@ -126,6 +127,32 @@ public sealed class CuratorWorkspaceTests(ZinnurApiFactory factory)
             .StatusCode.Should().Be(HttpStatusCode.Forbidden);
         var strangerRows = await stranger.GetFromJsonAsync<List<WorkspaceStudentDto>>($"{Base}/students", Json);
         strangerRows.Should().NotContain(r => r.StudentId == s.Student.Id);
+    }
+
+    [Fact]
+    public async Task Submission_pings_the_curator_on_telegram()
+    {
+        var s = await SetUpAsync("cw-tg");
+        await factory.WithDbAsync(async db =>
+        {
+            var user = await db.Users.SingleAsync(u => u.Id == s.Curator.Id);
+            user.LinkTelegram(ProfileWorldBuilder.NextTelegramId(), "cw_tg_kurator", DateTimeOffset.UtcNow);
+            return await db.SaveChangesAsync();
+        });
+
+        using (var student = await WorldBuilder.ClientAsync(factory, s.Student))
+        {
+            using var form = new MultipartFormDataContent { { new StringContent("Javob"), "text" } };
+            var submit = await student.PostAsync($"/api/v1/assignments/{s.AssignmentId}/submit", form);
+            submit.StatusCode.Should().Be(HttpStatusCode.OK, await WorldBuilder.Body(submit));
+        }
+
+        var pings = await factory.WithDbAsync(db => db.MessageOutbox.AsNoTracking()
+            .Where(m => m.TemplateKey == TelegramTemplates.SubmissionReceived)
+            .Select(m => m.RecipientUserId)
+            .ToListAsync());
+        pings.Should().Contain(s.Curator.Id, "Telegram bog'langan kuratorga turtki");
+        pings.Should().NotContain(s.Backup.Id, "Telegram bog'lanmagan — navbatga yozilmaydi");
     }
 
     // ================================================================ qurilma

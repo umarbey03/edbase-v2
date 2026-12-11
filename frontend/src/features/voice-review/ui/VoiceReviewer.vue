@@ -67,9 +67,42 @@ const totalSeconds = computed(
   () => duration.value + comments.value.reduce((sum, c) => sum + c.durationSeconds, 0),
 )
 const tooLong = computed(() => totalSeconds.value > MAX_TOTAL_SECONDS)
+/** Izohlar uchun qolgan vaqt — ustoz oldindan bilsin (2026-12-11). */
+const remainingSeconds = computed(() => Math.max(0, MAX_TOTAL_SECONDS - totalSeconds.value))
+
+/*
+  ★ IZOHNI TINGLASH (2026-12-11). Ilgari har izoh qatorida brauzerning o'z
+  `<audio controls>` pleyeri turardi: telefonda u ~300px dan torayMAYDI va
+  qator ekrandan chiqib ketardi — o'chirish tugmasi ham, «Yuborish» ham
+  ko'rinmay qolardi (yordamchi ustoz videosi). Endi bitta yashirin pleyer va
+  har qatorda ixcham ▶ tugma.
+*/
+const preview = ref<HTMLAudioElement | null>(null)
+const previewing = ref<string | null>(null)
+
+function togglePreview(url: string): void {
+  const el = preview.value
+  if (el === null) return
+  if (previewing.value === url && !el.paused) {
+    el.pause()
+    previewing.value = null
+    return
+  }
+  audio.value?.pause()
+  el.pause()
+  el.src = url
+  previewing.value = url
+  void el.play().catch(() => { previewing.value = null })
+}
+
+function stopPreview(): void {
+  preview.value?.pause()
+  previewing.value = null
+}
 
 function cleanup(): void {
   audio.value?.pause()
+  stopPreview()
   if (sourceUrl.value !== null) URL.revokeObjectURL(sourceUrl.value)
   comments.value.forEach((c) => URL.revokeObjectURL(c.url))
   sourceUrl.value = null
@@ -104,6 +137,7 @@ onBeforeUnmount(cleanup)
 function toggle(): void {
   const el = audio.value
   if (el === null || recording.value) return
+  stopPreview()
   if (el.paused) void el.play()
   else el.pause()
 }
@@ -117,6 +151,7 @@ function seek(event: Event): void {
 function startComment(): void {
   const el = audio.value
   el?.pause()
+  stopPreview()
   pendingAt = el?.currentTime ?? 0
   discard = false
   void recorder.start()
@@ -134,6 +169,7 @@ function cancelComment(): void {
 
 function removeComment(index: number): void {
   const [removed] = comments.value.splice(index, 1)
+  if (removed !== undefined && previewing.value === removed.url) stopPreview()
   if (removed !== undefined) URL.revokeObjectURL(removed.url)
 }
 
@@ -279,6 +315,12 @@ function markerLeft(at: number): string {
         </p>
       </div>
 
+      <audio
+        ref="preview"
+        class="hidden"
+        @ended="previewing = null"
+      />
+
       <ol
         v-if="comments.length > 0"
         class="space-y-2"
@@ -296,13 +338,19 @@ function markerLeft(at: number): string {
           >
             {{ i + 1 }} · {{ formatDuration(c.at) }}
           </button>
-          <audio
-            :src="c.url"
-            controls
-            preload="metadata"
-            class="h-8 min-w-0 flex-1"
-          />
-          <span class="shrink-0 text-xs tabular-nums text-slate-400">{{ formatDuration(c.durationSeconds) }}</span>
+          <button
+            type="button"
+            class="flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1 text-left text-slate-200 hover:bg-ink-700"
+            :aria-label="previewing === c.url ? 'Izohni to‘xtatish' : 'Izohni tinglash'"
+            @click="togglePreview(c.url)"
+          >
+            <AppIcon
+              :name="previewing === c.url ? 'pause' : 'play'"
+              :size="15"
+            />
+            <span class="truncate">Izoh</span>
+            <span class="ml-auto shrink-0 text-xs tabular-nums text-slate-400">{{ formatDuration(c.durationSeconds) }}</span>
+          </button>
           <button
             type="button"
             class="grid size-8 shrink-0 place-items-center rounded-full text-slate-400 hover:bg-ink-700 hover:text-rose-300"
@@ -328,7 +376,7 @@ function markerLeft(at: number): string {
         class="text-xs text-amber-300"
       >
         Jami {{ formatDuration(totalSeconds) }} — {{ formatDuration(MAX_TOTAL_SECONDS) }} dan oshmasin.
-        Izohlarni qisqartiring.
+        Keraksiz izohni o‘chiring (🗑) yoki qisqaroq qilib qayta yozing.
       </p>
       <p
         v-if="error !== null"
@@ -341,7 +389,13 @@ function markerLeft(at: number): string {
 
     <template #footer>
       <div class="flex items-center justify-between gap-2">
-        <span class="text-xs tabular-nums text-slate-500">Jami: {{ formatDuration(totalSeconds) }}</span>
+        <span
+          class="text-xs tabular-nums"
+          :class="tooLong ? 'text-amber-300' : 'text-slate-500'"
+        >
+          Jami {{ formatDuration(totalSeconds) }} / {{ formatDuration(MAX_TOTAL_SECONDS) }}
+          <template v-if="!tooLong && comments.length > 0"> · yana {{ formatDuration(remainingSeconds) }}</template>
+        </span>
         <div class="flex gap-2">
           <BaseButton
             variant="ghost"

@@ -137,6 +137,9 @@ public static class TelegramTemplates
     /// <summary>Mustaqil yozishmasida yangi xabar (24/7 chat, 2026-11-18).</summary>
     public const string DirectMessageReceived = "direct_message_received";
 
+    /// <summary>Kuratorga: o'quvchi vazifa topshirdi (2026-12-11, yordamchi ustoz so'rovi).</summary>
+    public const string SubmissionReceived = "submission_received";
+
     /* ===== /R35/R36 ===== */
 
     /* ===== 2026-11-25 · MUSTAQIL: FAOLSIZLIK ESLATMALARI ===== */
@@ -593,6 +596,20 @@ public static class TelegramTemplates
         if (note.Length > 0) text += $"\n\n💬 {note}";
 
         return text;
+    }
+
+    /// <summary>
+    /// Kuratorga «vazifa topshirildi» (2026-12-11). Yordamchi ustoz: "o'quvchi
+    /// xabar yozsa telefonga xabar keladi, vazifa topshirsa kelmaydi — kirib
+    /// tekshirib o'tiraman". Endi xabar bilan bir xil Telegram turtkisi.
+    /// </summary>
+    public static string SubmissionReceivedText(string? studentName, string? assignmentTitle, bool resubmitted)
+    {
+        var who = NotificationText.Parameter(studentName);
+        var title = NotificationText.Parameter(assignmentTitle);
+        var head = resubmitted ? "📝 <b>Vazifa qayta topshirildi</b>" : "📝 <b>Yangi vazifa topshirildi</b>";
+        if (who.Length > 0) head += $" — {who}";
+        return title.Length > 0 ? $"{head}\n\n«{title}»" : head;
     }
 
     /// <summary>
