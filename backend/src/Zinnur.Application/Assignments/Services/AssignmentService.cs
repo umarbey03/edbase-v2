@@ -452,6 +452,9 @@ public sealed class AssignmentService(
     ///   Bir javob uchun o'qilmagan eski qator o'chiriladi (qayta topshirish
     ///   qo'ng'iroqchani to'ldirib yubormasin).
     /// </summary>
+    /// <summary>Ketma-ket topshirilgan ishlar uchun bitta Telegram turtkisi.</summary>
+    private static readonly TimeSpan SubmissionNudgeWindow = TimeSpan.FromMinutes(10);
+
     private async Task NotifyCuratorsAboutSubmissionAsync(
         Submission submission, Assignment assignment, User student, CancellationToken ct)
     {
@@ -490,6 +493,41 @@ public sealed class AssignmentService(
                 .ToList();
 
             db.Notifications.AddRange(rows);
+
+            // ★ TELEGRAM TURTKISI (2026-12-11, yordamchi ustoz): "o'quvchi xabar
+            //   yozsa telefonga xabar keladi, vazifa topshirsa kelmaydi". Xabar
+            //   bilan bir xil qoida: ketma-ket topshirilgan ishlar uchun BITTA
+            //   turtki (o'quvchi odatda 2-3 ta faylni birin-ketin yuboradi).
+            var since = now - SubmissionNudgeWindow;
+            var recentBurst = await db.Submissions.AsNoTracking()
+                .AnyAsync(s => s.StudentId == student.Id
+                            && s.Id != submission.Id
+                            && s.SubmittedAt >= since, ct);
+            if (!recentBurst)
+            {
+                var chats = await db.Users.AsNoTracking()
+                    .Where(u => recipients.Contains(u.Id) && u.IsActive && u.TelegramId != null)
+                    .Select(u => new { u.Id, u.TelegramId })
+                    .ToListAsync(ct);
+                foreach (var chat in chats)
+                {
+                    await outbox.EnqueueAsync(
+                        new NotificationRequest
+                        {
+                            Channel = NotificationChannel.Telegram,
+                            RecipientUserId = chat.Id,
+                            RecipientAddress = chat.TelegramId!.Value.ToString(CultureInfo.InvariantCulture),
+                            TemplateKey = TelegramTemplates.SubmissionReceived,
+                            Body = TelegramTemplates.SubmissionReceivedText(
+                                student.FullName, assignment.Title, submission.AttemptNumber > 1),
+                            IdempotencyKey = string.Create(
+                                CultureInfo.InvariantCulture,
+                                $"submission_received:{submission.Id}:{submission.AttemptNumber}:{chat.Id}"),
+                        },
+                        ct);
+                }
+            }
+
             await db.SaveChangesAsync(ct);
 
             foreach (var row in rows)

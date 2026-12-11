@@ -223,7 +223,8 @@ export function useVoiceRecorder(options: {
     }
 
     active.onstop = () => {
-      const durationSeconds = Math.round(measure())
+      const rawSeconds = measure()
+      const durationSeconds = Math.round(rawSeconds)
       clearTimer()
       releaseStream()
       recorder = null
@@ -234,8 +235,15 @@ export function useVoiceRecorder(options: {
       const blob = new Blob(chunks, { type: mime.fileType })
       chunks = []
 
+      // ★ 2026-12-11: telefonda tugma bir soniyadan kam bosilsa ba'zi
+      //   brauzerlar (Telegram ichidagi oyna) BIRORTA bo'lak bermaydi. Bu
+      //   xato emas — qisqa bosish; uzun yozuv bo'sh chiqsa esa mikrofon
+      //   ruxsati (telefon sozlamasida ilovaga) yo'qligi eng ehtimolli sabab.
       if (blob.size === 0) {
-        errorMessage.value = 'Yozuv bo‘sh chiqdi. Qayta urinib ko‘ring.'
+        errorMessage.value = rawSeconds < 1.5
+          ? 'Juda qisqa bosildi. Tugmani bosib turib gapiring yoki bir marta bosib, keyin «➤» ni bosing.'
+          : 'Yozuv bo‘sh chiqdi — mikrofon ovoz bermadi. Telefon sozlamalarida ilovaga '
+            + '(Telegram yoki brauzer) mikrofon ruxsatini tekshirib, qayta urinib ko‘ring.'
         return
       }
       if (blob.size > options.maxBytes) {
