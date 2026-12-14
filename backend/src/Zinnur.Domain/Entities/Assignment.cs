@@ -118,6 +118,14 @@ public class Assignment : BaseEntity
 
     public bool IsCourseAssignment => ModuleLessonId is not null;
 
+    /// <summary>
+    /// ★ KURS VAZIFASIDA OVOZ MAJBURIY (2026-12-14). Kurs vazifalari — o'qish
+    /// mashqi; faqat daftar surati bilan topshirilsa vazifa "topshirildi"
+    /// bo'lib turardi, o'qish esa chatga (kuniga 1 ta ovoz) ketib qolardi.
+    /// Guruh (Milliy) vazifalariga tegmaydi.
+    /// </summary>
+    public bool RequiresAudio => IsCourseAssignment && AllowedFormats.HasFlag(AnswerFormats.Audio);
+
     /// <summary>Muddat o'tganmi.</summary>
     public bool IsOverdue(DateTimeOffset now) => DueAt is { } due && now > due;
 

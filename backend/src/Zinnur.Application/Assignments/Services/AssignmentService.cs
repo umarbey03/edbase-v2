@@ -359,8 +359,14 @@ public sealed class AssignmentService(
             throw Invalid("answer", "Javob bo'sh: matn yozing yoki fayl yuklang.");
 
         // Domain: bu vazifa aynan shu SHAKLDAGI javobni qabul qiladimi.
-        assignment.EnsureFormatAllowed(
-            SubmissionAttachmentReader.DescribeFormats(hasText, attachments));
+        var formats = SubmissionAttachmentReader.DescribeFormats(hasText, attachments);
+        assignment.EnsureFormatAllowed(formats);
+
+        if (assignment.RequiresAudio && !formats.HasFlag(AnswerFormats.Audio))
+        {
+            throw Invalid("answer",
+                "Bu vazifa ovozli o'qish bilan topshiriladi — «Ovoz yozish» bilan o'qishingizni qo'shing.");
+        }
 
         // OMBOR SOZLANMAGAN BO'LSA -> 503. LOKAL DISKKA YOZILMAYDI: eski
         // tizim aynan shunday qilgani uchun fayllar bitta konteynerga

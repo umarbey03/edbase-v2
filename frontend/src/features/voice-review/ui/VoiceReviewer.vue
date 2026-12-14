@@ -4,7 +4,12 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { formatDuration, isVoiceRecordingSupported, useVoiceRecorder } from '@/shared/lib/useVoiceRecorder'
 import { AppIcon, BaseButton, BaseModal } from '@/shared/ui'
 
-import { renderVoiceReview, type ReviewComment } from '../lib/render-voice-review'
+import {
+  MAX_WAV_SECONDS,
+  maxReviewSeconds,
+  renderVoiceReview,
+  type ReviewComment,
+} from '../lib/render-voice-review'
 
 /**
  * ════════════════════════════════════════════════════════════════════════
@@ -27,9 +32,14 @@ const props = defineProps<{
 
 const emit = defineEmits<{ close: [], done: [file: File, durationSeconds: number] }>()
 
-/** Bitta izoh — 2 daqiqagacha; jami natija chat chegarasidan oshmasin. */
-const COMMENT_MAX_SECONDS = 120
-const MAX_TOTAL_SECONDS = 270
+/**
+ * Bitta izoh — 3 daqiqagacha. Jami chegara brauzerga bog'liq (2026-12-14):
+ * Opus'ga siqa olsa 10 daqiqa, aks holda (eski iOS) WAV va 4:30 — natija
+ * 10 MB dan oshmasin. Avval WAV chegarasi, keyin tekshiruv natijasi.
+ */
+const COMMENT_MAX_SECONDS = 180
+const MAX_TOTAL_SECONDS = ref(MAX_WAV_SECONDS)
+void maxReviewSeconds().then((seconds) => { MAX_TOTAL_SECONDS.value = seconds })
 
 const open = computed(() => props.source !== null)
 const audio = ref<HTMLAudioElement | null>(null)
@@ -66,9 +76,9 @@ const recording = computed(() => recorder.state.value !== 'idle')
 const totalSeconds = computed(
   () => duration.value + comments.value.reduce((sum, c) => sum + c.durationSeconds, 0),
 )
-const tooLong = computed(() => totalSeconds.value > MAX_TOTAL_SECONDS)
+const tooLong = computed(() => totalSeconds.value > MAX_TOTAL_SECONDS.value)
 /** Izohlar uchun qolgan vaqt — ustoz oldindan bilsin (2026-12-11). */
-const remainingSeconds = computed(() => Math.max(0, MAX_TOTAL_SECONDS - totalSeconds.value))
+const remainingSeconds = computed(() => Math.max(0, MAX_TOTAL_SECONDS.value - totalSeconds.value))
 
 /*
   ★ IZOHNI TINGLASH (2026-12-11). Ilgari har izoh qatorida brauzerning o'z

@@ -1,23 +1,21 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 import { MAX_AUDIO_BYTES } from '@/entities/assignment'
-import { formatFileSize } from '@/shared/lib/text'
 import { AppIcon, BaseButton } from '@/shared/ui'
 
 import { formatDuration, useVoiceRecorder } from '../model/useVoiceRecorder'
 
 /**
- * Ovozli javob yozish paneli (2026-10-29).
+ * Ovozli javob yozish paneli (2026-10-29; 2026-12-14 — bir nechta yozuv).
  *
- * Holatlar: bo'sh → yozilmoqda (qizil nuqta, taymer, "To'xtatish") →
- * yozildi (tinglash, davomiylik, "Qayta yozish", "O'chirish").
+ * Holatlar: bo'sh → yozilmoqda (qizil nuqta, taymer, "To'xtatish") → yana bo'sh.
  *
- * ★ BOSHQARILADIGAN KOMPONENT: yozilgan fayl `v-model` orqali OTA
- * oynada turadi va u AYNI `files` ro'yxatiga qo'shiladi — ya'ni yuklash
- * yo'li, `validateAttachments` va `MAX_ATTACHMENTS` sanog'i oddiy
- * tanlangan fayl bilan BIR XIL. O'quvchi yozuvni ro'yxatdagi "×" bilan
- * olib tashlasa, model `null` bo'ladi va panel o'zi bo'sh holatga qaytadi.
+ * ★ 2026-12-14: har bir yozuv `recorded` hodisasi bilan OTA oynaning `files`
+ * ro'yxatiga QO'SHILADI va panel yana "Ovoz yozish" holatiga qaytadi.
+ * Sabab: bir darsda 2 ta harf bo'lsa, o'quvchi 3 daqiqaga sig'may qolardi
+ * (kurator Kamola, 13-dekabr). Endi har harfni alohida yozadi. Tinglash va
+ * o'chirish ro'yxatning o'zida.
  *
  * 🔴 OYNA YOPILSA YOZUV TO'XTAYDI: komponent ota oynadagi
  * `v-if="assignment !== null"` ichida turadi, ya'ni yopilishda yo'q
@@ -27,64 +25,42 @@ const props = withDefaults(
   defineProps<{
     /** Yangi yozuv uchun joy yo'q (`MAX_ATTACHMENTS` to'lgan). */
     disabled?: boolean
+    /** Allaqachon nechta yozuv bor — tugma matni uchun ("Yana ovoz yozish"). */
+    count?: number
   }>(),
-  { disabled: false },
+  { disabled: false, count: 0 },
 )
 
-const recording = defineModel<File | null>({ required: true })
-
 /**
- * Mikrofon ochiq (so'ralmoqda yoki yozilmoqda). Ota oyna shu paytda
+ * `busy` — mikrofon ochiq (so'ralmoqda yoki yozilmoqda). Ota oyna shu paytda
  * "Yuborish" ni to'sadi — aks holda chala yozuv javobga kirmay qolardi.
  */
-const emit = defineEmits<{ busy: [value: boolean] }>()
+const emit = defineEmits<{ busy: [value: boolean], recorded: [file: File, durationSeconds: number] }>()
 
-/** ~3 daqiqa: talaffuz mashqi uchun yetarli, hajm esa 10 MB dan ancha kichik. */
+/** ~3 daqiqa: bitta harf yoki matn uchun yetarli, hajm esa 10 MB dan ancha kichik. */
 const MAX_SECONDS = 180
 
-const durationSeconds = ref(0)
 /** Ekran o'quvchi uchun holat xabari (`aria-live`). */
 const announcement = ref('')
+/** Ko'rinadigan eslatma — 3 daqiqa tugab yozuv o'zi to'xtaganda. */
+const notice = ref<string | null>(null)
 
 const recorder = useVoiceRecorder({
   maxSeconds: MAX_SECONDS,
   maxBytes: MAX_AUDIO_BYTES,
   onRecorded: (result) => {
-    durationSeconds.value = result.durationSeconds
-    recording.value = result.file
+    emit('recorded', result.file, result.durationSeconds)
+    notice.value = recorder.autoStopped.value
+      ? '3 daqiqa tugadi — yozuv saqlandi. Davomini «Yana ovoz yozish» bilan qo‘shing.'
+      : null
     announcement.value = recorder.autoStopped.value
-      ? `Vaqt chegarasi tugadi, yozuv saqlandi. Davomiyligi ${formatDuration(result.durationSeconds)}.`
+      ? `Vaqt chegarasi tugadi, yozuv saqlandi. Davomiyligi ${formatDuration(result.durationSeconds)}. Davomini yangi yozuv qilib qo‘shing.`
       : `Yozuv saqlandi. Davomiyligi ${formatDuration(result.durationSeconds)}.`
   },
 })
 
 const isRecording = computed(() => recorder.state.value === 'recording')
 const isRequesting = computed(() => recorder.state.value === 'requesting')
-
-/*
-  ⚠️ `<audio>` uchun obyekt URL'i qo'lda boshqariladi: `computed` ichida
-  `URL.createObjectURL` chaqirilsa eski URL bo'shatilmay qolardi (har qayta
-  yozishda bir necha yuz KB xotira oqib ketardi).
-*/
-const playbackUrl = ref<string | null>(null)
-
-watch(
-  recording,
-  (file, previous) => {
-    if (playbackUrl.value !== null) URL.revokeObjectURL(playbackUrl.value)
-    playbackUrl.value = file === null ? null : URL.createObjectURL(file)
-
-    // Ro'yxatdagi "×" bilan olib tashlansa ham ekran o'quvchi bilsin.
-    if (file === null && previous !== null && previous !== undefined) {
-      announcement.value = 'Yozuv o‘chirildi.'
-    }
-  },
-  { immediate: true },
-)
-
-onBeforeUnmount(() => {
-  if (playbackUrl.value !== null) URL.revokeObjectURL(playbackUrl.value)
-})
 
 watch(
   () => recorder.state.value,
@@ -96,25 +72,24 @@ watch(
 
 async function startRecording(): Promise<void> {
   announcement.value = ''
+  notice.value = null
+  recorder.clearError()
   await recorder.start()
 }
 
-function rerecord(): void {
-  recording.value = null
-  void startRecording()
-}
-
-function remove(): void {
-  recording.value = null
-  recorder.clearError()
-}
+const hint = computed(() => {
+  if (props.disabled) return 'Fayllar soni to‘lgan.'
+  return props.count > 0
+    ? 'Har biri 3 daqiqagacha. Ikkinchi harfni yoki davomini alohida yozing.'
+    : 'Har biri 3 daqiqagacha. 2 ta harf bo‘lsa — har birini alohida yozing.'
+})
 </script>
 
 <template>
   <div class="rounded-lg border border-line bg-ink-950 p-3">
     <!-- Bo'sh holat -->
     <div
-      v-if="!isRecording && recording === null"
+      v-if="!isRecording"
       class="flex flex-wrap items-center gap-x-3 gap-y-1.5"
     >
       <BaseButton
@@ -130,17 +105,17 @@ function remove(): void {
             :size="15"
           />
         </template>
-        {{ isRequesting ? 'Mikrofon so‘ralmoqda…' : 'Ovoz yozish' }}
+        {{ isRequesting ? 'Mikrofon so‘ralmoqda…' : props.count > 0 ? 'Yana ovoz yozish' : 'Ovoz yozish' }}
       </BaseButton>
       <span
         class="text-[11px] text-dim"
-        v-text="props.disabled ? 'Fayllar soni to‘lgan.' : '3 daqiqagacha.'"
+        v-text="hint"
       />
     </div>
 
     <!-- Yozilmoqda -->
     <div
-      v-else-if="isRecording"
+      v-else
       class="flex items-center gap-3"
     >
       <span
@@ -171,52 +146,12 @@ function remove(): void {
       </BaseButton>
     </div>
 
-    <!-- Yozildi -->
-    <div
-      v-else-if="recording !== null"
-      class="space-y-2"
-    >
-      <audio
-        v-if="playbackUrl !== null"
-        class="h-10 w-full"
-        controls
-        preload="metadata"
-        :src="playbackUrl"
-        aria-label="Yozilgan ovozni tinglash"
-      />
-      <p class="text-[11px] tabular-nums text-dim">
-        Ovozli javob · {{ formatDuration(durationSeconds) }} · {{ formatFileSize(recording.size) }}
-      </p>
-      <div class="flex flex-wrap items-center gap-2">
-        <BaseButton
-          variant="secondary"
-          size="sm"
-          @click="rerecord"
-        >
-          <template #icon>
-            <AppIcon
-              name="refresh"
-              :size="15"
-            />
-          </template>
-          Qayta yozish
-        </BaseButton>
-        <BaseButton
-          variant="ghost"
-          size="sm"
-          @click="remove"
-        >
-          <template #icon>
-            <AppIcon
-              name="trash"
-              :size="15"
-            />
-          </template>
-          O‘chirish
-        </BaseButton>
-      </div>
-    </div>
-
+    <p
+      v-if="notice !== null && recorder.errorMessage.value === null"
+      class="mt-2 text-[11px] leading-relaxed text-amber-300"
+      role="status"
+      v-text="notice"
+    />
     <p
       v-if="recorder.errorMessage.value !== null"
       class="mt-2 text-[11px] leading-relaxed text-rose-400"

@@ -155,6 +155,41 @@ public sealed class CuratorWorkspaceTests(ZinnurApiFactory factory)
         pings.Should().NotContain(s.Backup.Id, "Telegram bog'lanmagan — navbatga yozilmaydi");
     }
 
+    /// <summary>
+    /// 2026-12-14: kurs vazifasi ovozni qabul qilsa, ovozsiz (faqat matn/rasm)
+    /// javob rad etiladi — o'qish chatga ketib qolmasin.
+    /// </summary>
+    [Fact]
+    public async Task Course_assignment_with_audio_requires_a_recording()
+    {
+        var s = await SetUpAsync("cw-ovoz");
+        await factory.WithDbAsync(async db =>
+        {
+            var assignment = await db.Assignments.SingleAsync(a => a.Id == s.AssignmentId);
+            assignment.AllowedFormats = AnswerFormats.Text | AnswerFormats.Image | AnswerFormats.Audio;
+            return await db.SaveChangesAsync();
+        });
+
+        using var student = await WorldBuilder.ClientAsync(factory, s.Student);
+
+        using (var textOnly = new MultipartFormDataContent { { new StringContent("Faqat matn"), "text" } })
+        {
+            var rejected = await student.PostAsync($"/api/v1/assignments/{s.AssignmentId}/submit", textOnly);
+            rejected.StatusCode.Should().Be(HttpStatusCode.BadRequest, await WorldBuilder.Body(rejected));
+            (await WorldBuilder.Body(rejected)).Should().Contain("ovozli o", "JSON apostrofni \\u0027 qilib yuboradi");
+        }
+
+        var ogg = new byte[4096];
+        "OggS"u8.CopyTo(ogg);
+        using var withVoice = new MultipartFormDataContent();
+        var part = new ByteArrayContent(ogg);
+        part.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("audio/ogg");
+        withVoice.Add(part, "files", "ovoz-1.ogg");
+        var accepted = await student.PostAsync($"/api/v1/assignments/{s.AssignmentId}/submit", withVoice);
+        // Bu fabrikada fayl ombori yo'q (503) — muhimi, ovozli javob 400 bilan rad etilmaydi.
+        accepted.StatusCode.Should().NotBe(HttpStatusCode.BadRequest, await WorldBuilder.Body(accepted));
+    }
+
     // ================================================================ qurilma
 
     private sealed record Setup(
