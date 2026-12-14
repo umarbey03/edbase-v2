@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useMutation } from '@tanstack/vue-query'
-import { computed, ref, useId, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, useId, watch } from 'vue'
 
 import {
   allowsFormat,
@@ -44,13 +44,35 @@ const files = ref<File[]>([])
 const errorMessage = ref<string | null>(null)
 
 /**
- * Ilova ichida yozilgan ovoz (2026-10-29). U ALOHIDA yo'l EMAS: quyidagi
- * `watch` uni AYNI `files` ro'yxatiga qo'shadi, ya'ni yuklash, tekshiruv va
- * `MAX_ATTACHMENTS` sanog'i tanlangan fayl bilan bir xil ishlaydi. Bu ref
- * faqat "qaysi fayl yozuv" ekanini eslab qoladi — "Qayta yozish" eskisini
- * almashtirsin, ro'yxatdagi "×" esa panelni bo'sh holatga qaytarsin.
+ * Ilova ichida yozilgan ovozlar (2026-10-29; 2026-12-14 — bir nechta). Ular
+ * ALOHIDA yo'l EMAS: `onRecorded` ularni AYNI `files` ro'yxatiga qo'shadi,
+ * ya'ni yuklash, tekshiruv va `MAX_ATTACHMENTS` sanog'i tanlangan fayl bilan
+ * bir xil. Tinglash uchun obyekt URL'lari `previewUrls` da (WeakMap emas —
+ * yopilishda hammasini bo'shatish kerak).
  */
-const voiceFile = ref<File | null>(null)
+const previewUrls = new Map<File, string>()
+const previewVersion = ref(0)
+
+function previewUrl(file: File): string {
+  void previewVersion.value
+  let url = previewUrls.get(file)
+  if (url === undefined) {
+    url = URL.createObjectURL(file)
+    previewUrls.set(file, url)
+  }
+  return url
+}
+
+function releasePreviews(keep: readonly File[] = []): void {
+  for (const [file, url] of previewUrls) {
+    if (keep.includes(file)) continue
+    URL.revokeObjectURL(url)
+    previewUrls.delete(file)
+  }
+}
+
+onBeforeUnmount(() => releasePreviews())
+
 /** Mikrofon ochiq — chala yozuv javobga kirmay qolmasin. */
 const recorderBusy = ref(false)
 
@@ -61,20 +83,30 @@ watch(
     // noldan yozmasin (ustoz odatda kichik tuzatish so'raydi).
     text.value = assignment?.mySubmission?.text ?? ''
     files.value = []
-    voiceFile.value = null
+    releasePreviews()
     recorderBusy.value = false
     errorMessage.value = null
   },
   { immediate: true },
 )
 
-watch(voiceFile, (next, previous) => {
-  // Fayl IDENTIFIKATORI bo'yicha (nom bo'yicha emas): bir daqiqada ikki
-  // marta yozilsa nomlar bir xil chiqadi.
-  const rest = previous === null ? files.value : files.value.filter((file) => file !== previous)
-  files.value = next === null ? rest : [...rest, next].slice(0, MAX_ATTACHMENTS)
+const recordedFiles = new WeakSet<File>()
+
+/** Yozuvlar soni — nom raqami va "Yana ovoz yozish" uchun. */
+const recordingCount = computed(() => files.value.filter(isRecording).length)
+
+function isRecording(file: File): boolean {
+  return recordedFiles.has(file)
+}
+
+function onRecorded(file: File): void {
+  // Bir daqiqada ikki marta yozilsa asl nomlar bir xil chiqadi — raqamlaymiz.
+  const extension = file.name.includes('.') ? file.name.slice(file.name.lastIndexOf('.')) : ''
+  const named = new File([file], `ovoz-${recordingCount.value + 1}${extension}`, { type: file.type })
+  recordedFiles.add(named)
+  files.value = [...files.value, named].slice(0, MAX_ATTACHMENTS)
   errorMessage.value = null
-})
+}
 
 const allowedFormats = computed(() => props.assignment?.allowedFormats ?? '')
 const textAllowed = computed(() => allowsFormat(allowedFormats.value, 'Text'))
@@ -83,10 +115,20 @@ const audioAllowed = computed(() => allowsFormat(allowedFormats.value, 'Audio'))
 const filesAllowed = computed(() => imageAllowed.value || audioAllowed.value)
 const accept = computed(() => fileAcceptFor(allowedFormats.value))
 
-/** Yana fayl qo'shishga joy yo'q (yozuvning o'zi hisobga olinmaydi — u almashtiriladi). */
-const attachmentsFull = computed(
-  () => files.value.filter((file) => file !== voiceFile.value).length >= MAX_ATTACHMENTS,
+/** Yana fayl qo'shishga joy yo'q. */
+const attachmentsFull = computed(() => files.value.length >= MAX_ATTACHMENTS)
+
+/**
+ * ★ KURS VAZIFASIDA OVOZ MAJBURIY (2026-12-14). Kurs vazifalarining hammasi —
+ * o'qish mashqi; faqat daftar surati bilan topshirilsa vazifa "topshirildi"
+ * bo'lib turardi, o'qish esa chatga (kuniga 1 ta ovoz) ketib qolardi.
+ * Server ham shuni tekshiradi (`Assignment.RequiresAudio`).
+ */
+const audioRequired = computed(
+  () => audioAllowed.value && (props.assignment?.moduleLessonId ?? null) !== null,
 )
+const hasAudio = computed(() => files.value.some((file) => file.type.startsWith('audio/')))
+const missingAudio = computed(() => audioRequired.value && !hasAudio.value)
 
 /*
   ★ YASHIRIN `<input type="file">` + O'ZBEKCHA TUGMA (2026-10-29).
@@ -133,12 +175,9 @@ function onFilesPicked(event: Event): void {
 }
 
 function removeFile(index: number): void {
-  if (files.value[index] === voiceFile.value) {
-    // `watch(voiceFile)` uni ro'yxatdan o'zi olib tashlaydi.
-    voiceFile.value = null
-    return
-  }
   files.value = files.value.filter((_item, position) => position !== index)
+  releasePreviews(files.value)
+  previewVersion.value++
 }
 
 const mutation = useMutation({
@@ -167,6 +206,7 @@ const mutation = useMutation({
 const canSubmit = computed(
   () =>
     !isEmptyAnswer.value
+    && !missingAudio.value
     && attachmentError.value === null
     && !mutation.isPending.value
     && !recorderBusy.value,
@@ -340,10 +380,11 @@ async function handleSubmit(): Promise<void> {
 
             <VoiceRecorder
               v-if="audioAllowed"
-              v-model="voiceFile"
               class="mb-2"
+              :count="recordingCount"
               :disabled="attachmentsFull"
               @busy="recorderBusy = $event"
+              @recorded="onRecorded"
             />
 
             <div class="flex flex-wrap gap-2">
@@ -433,7 +474,16 @@ async function handleSubmit(): Promise<void> {
                 class="min-w-0 flex-1 truncate text-xs text-slate-200"
                 v-text="file.name"
               />
+              <audio
+                v-if="file.type.startsWith('audio/')"
+                class="h-8 w-28 shrink-0 sm:w-40"
+                controls
+                preload="metadata"
+                :src="previewUrl(file)"
+                :aria-label="`Tinglash: ${file.name}`"
+              />
               <span
+                v-else
                 class="shrink-0 text-[11px] tabular-nums text-dim"
                 v-text="formatFileSize(file.size)"
               />
@@ -453,6 +503,13 @@ async function handleSubmit(): Promise<void> {
           </ul>
         </div>
 
+        <p
+          v-if="missingAudio && !isEmptyAnswer"
+          class="mt-3 text-xs text-amber-300"
+          role="status"
+        >
+          Bu vazifa ovozli o‘qish bilan topshiriladi — «Ovoz yozish» bilan o‘qishingizni qo‘shing.
+        </p>
         <p
           v-if="errorMessage !== null"
           class="mt-3 text-xs text-rose-400"
