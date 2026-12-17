@@ -50,6 +50,12 @@ const recorder = useVoiceRecorder({
   maxBytes: MAX_AUDIO_BYTES,
   onRecorded: (result) => {
     emit('recorded', result.file, result.durationSeconds)
+    if (recorder.interrupted.value) {
+      notice.value = `Ekran o‘chdi yoki boshqa ilovaga o‘tildi — yozuv ${formatDuration(result.durationSeconds)} da to‘xtadi va saqlandi. `
+        + 'Tinglab ko‘ring, davomini «Yana ovoz yozish» bilan qo‘shing. Yozayotganda ekranga tegib turing.'
+      announcement.value = `Yozuv to‘xtadi: ekran o‘chdi yoki boshqa ilovaga o‘tildi. ${formatDuration(result.durationSeconds)} gacha qismi saqlandi.`
+      return
+    }
     notice.value = recorder.autoStopped.value
       ? '3 daqiqa tugadi — yozuv saqlandi. Davomini «Yana ovoz yozish» bilan qo‘shing.'
       : null

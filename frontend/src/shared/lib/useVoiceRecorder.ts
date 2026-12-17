@@ -34,6 +34,16 @@ import { onBeforeUnmount, readonly, ref } from 'vue'
  * satrida qizil "mikrofon yoqilgan" belgisi qolib ketadi va o'quvchi
  * "platforma meni eshityapti" deb o'ylaydi. `getUserMedia` kutilayotgan
  * paytda oyna yopilsa ham — kelgan oqim DARHOL to'xtatiladi (`disposed`).
+ *
+ * 🔴 YARMIDAN OVOZSIZ YOZUV (2026-12-17). Yordamchi ustoz: "ovoz yarmiga
+ * yetmasdan o'chib qolyapti". Sabab: o'quvchi kitobga qarab o'qiydi, telefonga
+ * tegmaydi — ~30 soniyada ekran o'chadi. Android sahifani fonga o'tkazib
+ * mikrofon trekini JIM (`mute`) qiladi, lekin `MediaRecorder` to'xtamaydi va
+ * sukunat yozishda davom etadi. Natija: vaqt bor, ovoz yo'q. Ikki himoya:
+ *   1. Yozish davomida `navigator.wakeLock` — ekran o'chmaydi.
+ *   2. Baribir mikrofon jim bo'lsa (boshqa ilova, qo'ng'iroq) yoki sahifa
+ *      fonga o'tsa — yozuv SHU JOYDA to'xtaydi, bor qismi saqlanadi va
+ *      `interrupted` orqali o'quvchiga aytiladi. Sukunat yuborilmaydi.
  */
 
 export type VoiceRecorderState = 'idle' | 'requesting' | 'recording'
@@ -127,6 +137,8 @@ export function useVoiceRecorder(options: {
   const errorMessage = ref<string | null>(null)
   /** Yozuv vaqt yoki hajm chegarasida o'zi to'xtadimi (ekran o'quvchiga aytiladi). */
   const autoStopped = ref(false)
+  /** Ekran o'chdi / boshqa ilova mikrofonni oldi — yozuv shu joyda to'xtadi. */
+  const interrupted = ref(false)
 
   let stream: MediaStream | null = null
   let recorder: MediaRecorder | null = null
@@ -135,6 +147,51 @@ export function useVoiceRecorder(options: {
   let startedAt = 0
   let timer: ReturnType<typeof setInterval> | null = null
   let disposed = false
+  let wakeLock: WakeLockSentinel | null = null
+  let muteTimer: ReturnType<typeof setTimeout> | null = null
+
+  /** Ekran o'chmasin. Qo'llanmasa yoki rad etilsa — jim o'tamiz. */
+  async function holdScreen(): Promise<void> {
+    try {
+      const lock = await navigator.wakeLock?.request('screen')
+      if (lock === undefined) return
+      if (state.value !== 'recording') {
+        void lock.release().catch(() => undefined)
+        return
+      }
+      wakeLock = lock
+    } catch {
+      // Batareya tejash rejimi yoki eski brauzer — 2-himoya ishlaydi.
+    }
+  }
+
+  function releaseScreen(): void {
+    const lock = wakeLock
+    wakeLock = null
+    if (lock !== null) void lock.release().catch(() => undefined)
+  }
+
+  function clearMuteTimer(): void {
+    if (muteTimer !== null) clearTimeout(muteTimer)
+    muteTimer = null
+  }
+
+  /** Sahifa fonga o'tdi (ekran o'chdi, boshqa ilova) — sukunat yozmaymiz. */
+  function onVisibilityChange(): void {
+    if (document.visibilityState === 'hidden') interrupt()
+  }
+
+  function interrupt(): void {
+    if (recorder === null || recorder.state === 'inactive') return
+    interrupted.value = true
+    finish(false)
+  }
+
+  function stopWatching(): void {
+    clearMuteTimer()
+    releaseScreen()
+    document.removeEventListener('visibilitychange', onVisibilityChange)
+  }
 
   function releaseStream(): void {
     stream?.getTracks().forEach((track) => track.stop())
@@ -155,6 +212,7 @@ export function useVoiceRecorder(options: {
 
     errorMessage.value = null
     autoStopped.value = false
+    interrupted.value = false
 
     const mime = pickMime()
     if (mime === null) {
@@ -226,6 +284,7 @@ export function useVoiceRecorder(options: {
       const rawSeconds = measure()
       const durationSeconds = Math.round(rawSeconds)
       clearTimer()
+      stopWatching()
       releaseStream()
       recorder = null
       state.value = 'idle'
@@ -265,12 +324,20 @@ export function useVoiceRecorder(options: {
     // Mikrofon uzib qo'yilsa (quloqchin chiqarildi) — bor yozuvni saqlaymiz.
     acquired.getAudioTracks().forEach((track) => {
       track.addEventListener('ended', () => finish(false))
+      // Qisqa uzilish (bildirishnoma ovozi) yozuvni buzmasin — 1 soniya kutamiz.
+      track.addEventListener('mute', () => {
+        clearMuteTimer()
+        muteTimer = setTimeout(interrupt, 1000)
+      })
+      track.addEventListener('unmute', clearMuteTimer)
     })
+    document.addEventListener('visibilitychange', onVisibilityChange)
 
     active.start(TIMESLICE_MS)
     startedAt = performance.now()
     elapsedSeconds.value = 0
     state.value = 'recording'
+    void holdScreen()
 
     timer = setInterval(() => {
       elapsedSeconds.value = Math.floor(measure())
@@ -294,6 +361,7 @@ export function useVoiceRecorder(options: {
   function dispose(): void {
     disposed = true
     clearTimer()
+    stopWatching()
     if (recorder !== null && recorder.state !== 'inactive') recorder.stop()
     recorder = null
     chunks = []
@@ -312,6 +380,7 @@ export function useVoiceRecorder(options: {
     elapsedSeconds: readonly(elapsedSeconds),
     errorMessage: readonly(errorMessage),
     autoStopped: readonly(autoStopped),
+    interrupted: readonly(interrupted),
     start,
     stop,
     clearError,

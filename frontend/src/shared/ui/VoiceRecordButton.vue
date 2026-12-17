@@ -84,6 +84,11 @@ const recorder = useVoiceRecorder({
       showNotice('Juda qisqa. Tugmani bosib turib gapiring yoki bir marta bosib, keyin «➤» ni bosing.')
       return
     }
+    // Chala xabar kunlik ovoz limitini yemasin — yubormaymiz.
+    if (recorder.interrupted.value) {
+      showNotice('Ekran o‘chdi yoki boshqa ilovaga o‘tildi — yozuv yuborilmadi. Qayta yozing.')
+      return
+    }
     if (recorder.autoStopped.value) {
       showNotice(`Ovozli xabar ${formatDuration(props.maxSeconds)} gacha bo‘ladi — yozuv shu yerda to‘xtadi va yuborildi.`)
     }
