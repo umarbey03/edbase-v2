@@ -17,11 +17,16 @@ export interface BreakoutRoomDto {
   number: number
   members: BreakoutMemberDto[]
   helpRequested: boolean
+  /** Navbat rejimida bitta o'quvchining vaqti (soniya); navbat — `members` tartibida. */
+  turnSeconds: number | null
 }
 
 export interface BreakoutStateDto {
   active: boolean
+  startedAt: string | null
   endsAt: string | null
+  /** Vaqt o'quvchilarga navbat bilan bo'lingan; `false` — guruhga umumiy vaqt. */
+  perStudentTurns: boolean
   rooms: BreakoutRoomDto[]
   unassigned: BreakoutMemberDto[]
   /** O'quvchining guruhi; asosiy xonada bo'lsa `null`. */
@@ -35,9 +40,17 @@ export function fetchBreakouts(sessionId: number, signal?: AbortSignal): Promise
   return http.get<BreakoutStateDto>(base(sessionId), signal === undefined ? undefined : { signal })
 }
 
-/** `durationMinutes = null` — taymersiz. */
-export function startBreakouts(sessionId: number, durationMinutes: number | null): Promise<BreakoutStateDto> {
-  return http.post<BreakoutStateDto>(base(sessionId), { durationMinutes })
+export interface StartBreakoutsOptions {
+  /** `null` — taymersiz. */
+  durationSeconds: number | null
+  /** 2, 3 yoki 4 o'quvchi. */
+  groupSize: number
+  /** Vaqtni guruhdagi o'quvchilarga bo'lish (navbat signali bilan). */
+  perStudentTurns: boolean
+}
+
+export function startBreakouts(sessionId: number, options: StartBreakoutsOptions): Promise<BreakoutStateDto> {
+  return http.post<BreakoutStateDto>(base(sessionId), options)
 }
 
 /** `room = 0` — asosiy xona; `rooms.length + 1` — yangi guruh. */

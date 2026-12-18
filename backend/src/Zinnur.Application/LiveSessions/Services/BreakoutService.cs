@@ -39,7 +39,11 @@ public sealed class BreakoutService(
 
     public const int MaxGroupSize = 4;
 
-    private const int MaxDurationMinutes = 120;
+    /// <summary>Ustoz tanlay oladigan eng kichik guruh o'lchami (2026-12-18, ustozlar fikri).</summary>
+    public const int MinChosenGroupSize = 2;
+
+    private const int MinDurationSeconds = 30;
+    private const int MaxDurationSeconds = 120 * 60;
 
     /// <summary>Redis kaliti yashash muddati — eng uzun darsdan ham uzun.</summary>
     private static readonly TimeSpan StateTtl = TimeSpan.FromHours(8);
@@ -66,8 +70,18 @@ public sealed class BreakoutService(
 
         var access = await AuthorizeManagerAsync(sessionId, userId, ct);
 
-        if (request.DurationMinutes is { } minutes && minutes is < 1 or > MaxDurationMinutes)
-            throw new ConflictException($"Taymer 1 dan {MaxDurationMinutes} daqiqagacha bo'lishi kerak.");
+        var seconds = request.DurationSeconds ?? request.DurationMinutes * 60;
+        if (seconds is { } s && s is < MinDurationSeconds or > MaxDurationSeconds)
+            throw new ConflictException(
+                $"Taymer {MinDurationSeconds} soniyadan {MaxDurationSeconds / 60} daqiqagacha bo'lishi kerak.");
+
+        var groupSize = request.GroupSize ?? MaxGroupSize;
+        if (groupSize is < MinChosenGroupSize or > MaxGroupSize)
+            throw new ConflictException(
+                $"Guruh o'lchami {MinChosenGroupSize} dan {MaxGroupSize} gacha bo'lishi kerak.");
+
+        if (request.PerStudentTurns && seconds is null)
+            throw new ConflictException("Vaqtni o'quvchilarga bo'lish uchun taymer qo'ying.");
 
         if (await LoadActiveAsync(sessionId, access.Session, ct) is not null)
             throw new ConflictException("Ichki guruhlar allaqachon ochiq.");
@@ -83,10 +97,18 @@ public sealed class BreakoutService(
                 $"Guruhlarga bo'lish uchun darsda kamida {MinGroupSize} o'quvchi bo'lishi kerak.");
 
         var now = clock.GetUtcNow();
+        var rooms = Split(students, groupSize);
+
+        // Navbat uzunligi BOSHLANISHDA qotiriladi: ustoz keyin o'quvchini
+        // ko'chirsa ham, navbatdagilarning vaqti yarim yo'lda o'zgarmaydi.
+        if (request.PerStudentTurns && seconds is { } total)
+            rooms = rooms.Select(room => room with { TurnSeconds = TurnLength(total, room.StudentIds.Count) }).ToList();
+
         var state = new BreakoutState(
             StartedAt: now,
-            EndsAt: request.DurationMinutes is { } duration ? now.AddMinutes(duration) : null,
-            Rooms: Split(students));
+            EndsAt: seconds is { } duration ? now.AddSeconds(duration) : null,
+            Rooms: rooms,
+            PerStudentTurns: request.PerStudentTurns);
 
         await SaveAsync(sessionId, state, ct);
         await notifier.BreakoutsChangedAsync(sessionId, ct);
@@ -328,16 +350,21 @@ public sealed class BreakoutService(
         };
 
     /// <summary>
-    /// Tasodifiy, teng bo'lish: guruhlar soni = ⌈n/4⌉, o'lchamlar farqi ≤ 1.
-    /// n ≥ 2 bo'lganda har guruhda kamida 2 kishi chiqadi (masalan 5 → 3+2,
-    /// 7 → 4+3, 9 → 3+3+3); n = 1 — bitta guruhda bitta o'quvchi.
+    /// Tasodifiy, teng bo'lish, o'lchamlar farqi ≤ 1. Guruhlar soni —
+    /// ⌈n/o'lcham⌉ (hech bir guruh tanlangan o'lchamdan oshmaydi), faqat
+    /// kimdir YOLG'IZ qolib ketadigan bo'lsa bitta kam guruh. Shunda:
+    /// 3 tadan — 8 → 3+3+2, 7 → 3+2+2; 2 tadan — 5 → 3+2 (2+2+1 emas);
+    /// 4 tadan — 5 → 3+2, 9 → 3+3+3; n = 1 — bitta guruhda bitta o'quvchi.
     /// </summary>
-    public static List<BreakoutRoomState> Split(IReadOnlyList<long> students)
+    public static List<BreakoutRoomState> Split(IReadOnlyList<long> students, int groupSize = MaxGroupSize)
     {
         var shuffled = students.ToArray();
         Random.Shared.Shuffle(shuffled);
 
-        var count = (int)Math.Ceiling(shuffled.Length / (double)MaxGroupSize);
+        var n = shuffled.Length;
+        var count = Math.Max(1, (int)Math.Ceiling(n / (double)groupSize));
+        if (n > 1 && n / count < 2) count--;
+        count = Math.Max(Math.Max(1, count), (int)Math.Ceiling(n / (double)MaxGroupSize));
         var rooms = Enumerable.Range(1, count)
             .Select(number => new BreakoutRoomState(number, [], HelpRequested: false))
             .ToList();
@@ -347,6 +374,9 @@ public sealed class BreakoutService(
 
         return rooms;
     }
+
+    /// <summary>Bitta o'quvchining navbati (soniya, butun). Bo'sh guruhda — butun vaqt.</summary>
+    public static int TurnLength(int totalSeconds, int members) => totalSeconds / Math.Max(1, members);
 
     private TimeSpan TokenTtl(DateTimeOffset? endsAt)
     {
@@ -359,7 +389,7 @@ public sealed class BreakoutService(
         long sessionId, BreakoutState? state, Access access, CancellationToken ct)
     {
         if (state is null)
-            return new BreakoutStateDto(false, null, [], [], null, access.Session.IsHost);
+            return new BreakoutStateDto(false, null, null, false, [], [], null, access.Session.IsHost);
 
         var online = (await presence.ListAsync(sessionId, ct))
             .Where(entry => IsParticipant(access, entry))
@@ -377,27 +407,38 @@ public sealed class BreakoutService(
         BreakoutMemberDto Member(long id) =>
             new(id, names.GetValueOrDefault(id) ?? online.GetValueOrDefault(id) ?? $"#{id}", online.ContainsKey(id));
 
+        // Keyin qo'shilgan guruhda qotirilgan navbat yo'q — hozirgi a'zolarga bo'linadi.
+        int? Turn(BreakoutRoomState room) =>
+            !state.PerStudentTurns || state.EndsAt is not { } end
+                ? null
+                : room.TurnSeconds ?? TurnLength((int)(end - state.StartedAt).TotalSeconds, room.StudentIds.Count);
+
         BreakoutRoomDto Room(BreakoutRoomState room) =>
-            new(room.Number, room.StudentIds.Select(Member).ToList(), room.HelpRequested);
+            new(room.Number, room.StudentIds.Select(Member).ToList(), room.HelpRequested, Turn(room));
 
         // O'quvchi FAQAT o'z guruhini ko'radi.
         if (access.IsStudent)
         {
             var myRoom = RoomOf(state, access.UserId);
             IReadOnlyList<BreakoutRoomDto> own = myRoom is { } n ? [Room(state.Rooms[n - 1])] : [];
-            return new BreakoutStateDto(true, state.EndsAt, own, [], myRoom, CanManage: false);
+            return new BreakoutStateDto(
+                true, state.StartedAt, state.EndsAt, state.PerStudentTurns, own, [], myRoom, CanManage: false);
         }
 
         var unassigned = online.Keys.Where(id => !assigned.Contains(id)).Select(Member).ToList();
         return new BreakoutStateDto(
-            true, state.EndsAt, state.Rooms.Select(Room).ToList(), unassigned, null, access.Session.IsHost);
+            true, state.StartedAt, state.EndsAt, state.PerStudentTurns,
+            state.Rooms.Select(Room).ToList(), unassigned, null, access.Session.IsHost);
     }
 }
 
 /// <summary>Redis'dagi holat. JSON — <c>JsonSerializerDefaults.Web</c>.</summary>
+/// <remarks>Yangi maydonlar sukut qiymatli — deploy paytida Redis'dagi eski holat ham o'qiladi.</remarks>
 public sealed record BreakoutState(
     DateTimeOffset StartedAt,
     DateTimeOffset? EndsAt,
-    List<BreakoutRoomState> Rooms);
+    List<BreakoutRoomState> Rooms,
+    bool PerStudentTurns = false);
 
-public sealed record BreakoutRoomState(int Number, List<long> StudentIds, bool HelpRequested);
+/// <param name="TurnSeconds">Navbat rejimida boshlanishda qotirilgan bitta o'quvchi vaqti.</param>
+public sealed record BreakoutRoomState(int Number, List<long> StudentIds, bool HelpRequested, int? TurnSeconds = null);

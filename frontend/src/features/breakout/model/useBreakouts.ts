@@ -12,7 +12,9 @@ import {
   setBreakoutHelp,
   startBreakouts,
 } from '../api/breakout-api'
-import type { BreakoutStateDto } from '../api/breakout-api'
+import type { BreakoutRoomDto, BreakoutStateDto, StartBreakoutsOptions } from '../api/breakout-api'
+import { currentTurn, playTurnSignal } from '../lib/breakout-timer'
+import type { BreakoutTurn } from '../lib/breakout-timer'
 
 /** `useLiveKitRoom` dan kerakli qism — xona almashtirish. */
 export interface BreakoutMediaPort {
@@ -32,8 +34,10 @@ export interface UseBreakoutsResult {
   busy: Ref<boolean>
   /** O'quvchi "ustozni chaqirish" ni bosgan. */
   helpRaised: Ref<boolean>
+  /** Navbat rejimida guruhning hozirgi navbati (ekran soati bilan yangilanadi). */
+  turnOf: (room: BreakoutRoomDto | null | undefined) => BreakoutTurn | null
   refresh: () => Promise<void>
-  start: (durationMinutes: number | null) => Promise<void>
+  start: (options: StartBreakoutsOptions) => Promise<void>
   move: (studentId: number, room: number) => Promise<void>
   close: () => Promise<void>
   /** Ustoz: guruhga kirish (`null` — asosiy xonaga qaytish). */
@@ -109,10 +113,13 @@ export function useBreakouts(
     }
   }
 
-  const start = (durationMinutes: number | null): Promise<void> =>
+  const start = (options: StartBreakoutsOptions): Promise<void> =>
     run(async () => {
-      state.value = await startBreakouts(sessionId, durationMinutes)
+      state.value = await startBreakouts(sessionId, options)
     })
+
+  const turnOf = (room: BreakoutRoomDto | null | undefined): BreakoutTurn | null =>
+    currentTurn(state.value, room, nowMs.value)
 
   const move = (studentId: number, room: number): Promise<void> =>
     run(async () => {
@@ -166,10 +173,39 @@ export function useBreakouts(
     if (own !== undefined && !own.helpRequested) helpRaised.value = false
   })
 
+  /* ------------------------------- signal ---------------------------------- */
+
+  // Signal faqat SHU klient turgan guruh uchun: o'quvchi — o'z guruhi, ustoz —
+  // kirib turgan guruhi. Ustoz asosiy xonada bo'lsa, guruhlar signali uni
+  // chalg'itmaydi (ular har xil vaqtda almashadi).
+  const hereRoom = computed<BreakoutRoomDto | null>(() => {
+    const current = state.value
+    if (current === null || !current.active) return null
+    if (current.canManage) {
+      const key = media.currentRoomKey.value
+      return key === null ? null : current.rooms.find((room) => room.number === key) ?? null
+    }
+    return current.myRoom === null ? null : current.rooms[0] ?? null
+  })
+  const hereTurn = computed(() => {
+    const turn = turnOf(hereRoom.value)
+    return turn === null ? null : `${hereRoom.value?.number ?? 0}:${turn.index}`
+  })
+
+  watch(hereTurn, (next, previous) => {
+    // Sahifa ochilganda yoki guruh almashganda chalinmaydi — faqat navbat o'tganda.
+    if (next === null || previous === null || previous === undefined) return
+    const [nextRoom, nextIndex] = next.split(':').map(Number)
+    const [prevRoom, prevIndex] = previous.split(':').map(Number)
+    if (nextRoom === prevRoom && (nextIndex ?? 0) > (prevIndex ?? 0)) playTurnSignal()
+  })
+
   /* ------------------------------- taymer ---------------------------------- */
 
   watch(remainingMs, (remaining) => {
     if (remaining === null || remaining > 0) return
+    // Vaqt tugadi — guruhdagilar (va kirib turgan ustoz) eshitsin.
+    if (hereRoom.value !== null && !closingOnTimer) playTurnSignal(true)
     // Ustoz klienti guruhlarni yopadi; qolganlar holatni so'raydi — server
     // muddati o'tgan holatni o'zi ham yopadi (ustoz brauzeri yopiq bo'lsa).
     if (canManage.value) {
@@ -210,6 +246,7 @@ export function useBreakouts(
     canManage,
     remainingMs,
     busy,
+    turnOf,
     refresh,
     start,
     move,
