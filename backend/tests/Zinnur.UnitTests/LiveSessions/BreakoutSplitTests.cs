@@ -40,3 +40,39 @@ public class BreakoutSplitTests
         (sizes.Max() - sizes.Min()).Should().BeLessThanOrEqualTo(1);
     }
 }
+
+/// <summary>
+/// Ustoz tanlagan guruh o'lchami (2026-12-18): 2 yoki 3 tadan bo'lishda ham
+/// hech kim yolg'iz qolmaydi va hech bir guruh 4 dan oshmaydi.
+/// </summary>
+public class BreakoutChosenSizeSplitTests
+{
+    [Theory]
+    [InlineData(2, 4, new[] { 2, 2 })]
+    [InlineData(2, 5, new[] { 3, 2 })]
+    [InlineData(2, 6, new[] { 2, 2, 2 })]
+    [InlineData(2, 1, new[] { 1 })]
+    [InlineData(3, 6, new[] { 3, 3 })]
+    [InlineData(3, 7, new[] { 3, 2, 2 })]
+    [InlineData(2, 7, new[] { 3, 2, 2 })]
+    [InlineData(3, 8, new[] { 3, 3, 2 })]
+    [InlineData(3, 2, new[] { 2 })]
+    [InlineData(4, 9, new[] { 3, 3, 3 })]
+    public void Splits_into_groups_of_the_chosen_size(int size, int students, int[] expected)
+    {
+        var ids = Enumerable.Range(1, students).Select(i => (long)i).ToList();
+
+        var rooms = BreakoutService.Split(ids, size);
+
+        rooms.Select(room => room.StudentIds.Count).OrderDescending().Should().Equal(expected.OrderDescending());
+        rooms.SelectMany(room => room.StudentIds).Should().BeEquivalentTo(ids);
+    }
+
+    [Theory]
+    [InlineData(240, 4, 60)]
+    [InlineData(300, 3, 100)]
+    [InlineData(100, 3, 33)]
+    [InlineData(120, 0, 120)]
+    public void Turn_length_splits_the_group_time_per_student(int total, int members, int expected) =>
+        BreakoutService.TurnLength(total, members).Should().Be(expected);
+}

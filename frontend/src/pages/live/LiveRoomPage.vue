@@ -1384,6 +1384,8 @@ onBeforeUnmount(() => {
           :remaining-ms="breakouts.remainingMs.value"
           :help-raised="breakouts.helpRaised.value"
           :busy="breakouts.busy.value"
+          :turn="breakouts.turnOf(breakoutState.rooms[0])"
+          :user-id="auth.userId"
           @help="breakouts.toggleHelp"
         />
 
@@ -1462,6 +1464,7 @@ onBeforeUnmount(() => {
           :speaking="breakoutMonitor.speaking.value"
           :connected="breakoutMonitor.connected.value"
           :student-count="onlineStudentCount"
+          :turn-of="breakouts.turnOf"
           @start="breakouts.start"
           @move="breakouts.move"
           @close="breakouts.close"

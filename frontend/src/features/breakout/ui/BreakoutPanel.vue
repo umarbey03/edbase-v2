@@ -4,7 +4,9 @@ import { computed, ref } from 'vue'
 import { formatCountdown } from '@/shared/lib/datetime'
 import { AppIcon, BaseAvatar, BaseBadge, BaseButton } from '@/shared/ui'
 
-import type { BreakoutMemberDto, BreakoutStateDto } from '../api/breakout-api'
+import type { BreakoutMemberDto, BreakoutRoomDto, BreakoutStateDto, StartBreakoutsOptions } from '../api/breakout-api'
+import { describeSeconds } from '../lib/breakout-timer'
+import type { BreakoutTurn } from '../lib/breakout-timer'
 
 /**
  * USTOZ PANELI — ichki guruhlar boshqaruvi.
@@ -23,41 +25,99 @@ const props = defineProps<{
   connected: ReadonlyMap<number, ReadonlySet<number>>
   /** Darsdagi o'quvchilar soni — bo'lish tugmasi uchun. */
   studentCount: number
+  /** Navbat rejimida guruhning hozirgi navbati. */
+  turnOf: (room: BreakoutRoomDto) => BreakoutTurn | null
 }>()
 
 const emit = defineEmits<{
-  start: [durationMinutes: number | null]
+  start: [options: StartBreakoutsOptions]
   move: [studentId: number, room: number]
   close: []
   visit: [room: number | null]
   dismiss: []
 }>()
 
-const DURATIONS: ReadonlyArray<{ value: number | null; label: string }> = [
+/** Tez tanlov (daqiqa); `null` — taymersiz, `'custom'` — qo'lda kiritish. */
+const DURATIONS: ReadonlyArray<{ value: number | null | 'custom'; label: string }> = [
   { value: null, label: 'Taymersiz' },
+  { value: 2, label: '2 daqiqa' },
+  { value: 4, label: '4 daqiqa' },
   { value: 5, label: '5 daqiqa' },
   { value: 10, label: '10 daqiqa' },
   { value: 15, label: '15 daqiqa' },
   { value: 20, label: '20 daqiqa' },
   { value: 30, label: '30 daqiqa' },
+  { value: 'custom', label: 'Boshqa vaqt…' },
 ]
 
+const GROUP_SIZES = [2, 3, 4] as const
 const MAX_GROUP_SIZE = 4
+const MIN_SECONDS = 30
+const MAX_SECONDS = 120 * 60
 
-const duration = ref<number | null>(10)
+const duration = ref<number | null | 'custom'>(10)
+const customMinutes = ref(3)
+const customSeconds = ref(0)
+const groupSize = ref<number>(MAX_GROUP_SIZE)
+/** `true` — vaqt o'quvchilarga navbat bilan bo'linadi; `false` — guruhga umumiy. */
+const perStudent = ref(false)
+
+/** Tanlangan vaqt soniyada; taymersiz — `null`. */
+const durationSeconds = computed<number | null>(() => {
+  if (duration.value === null) return null
+  if (duration.value === 'custom') {
+    const minutes = Number.isFinite(customMinutes.value) ? Math.max(0, Math.floor(customMinutes.value)) : 0
+    const seconds = Number.isFinite(customSeconds.value) ? Math.max(0, Math.floor(customSeconds.value)) : 0
+    return minutes * 60 + seconds
+  }
+  return duration.value * 60
+})
+
+const durationError = computed(() => {
+  const value = durationSeconds.value
+  if (value === null) return perStudent.value ? 'Vaqtni o‘quvchilarga bo‘lish uchun taymer tanlang.' : null
+  if (value < MIN_SECONDS) return 'Kamida 30 soniya.'
+  if (value > MAX_SECONDS) return 'Ko‘pi bilan 120 daqiqa.'
+  return null
+})
+
+/** Guruh o'lchamlari — `BreakoutService.Split` bilan bir xil qoida. */
+function splitSizes(n: number, size: number): number[] {
+  if (n < 1) return []
+  let count = Math.max(1, Math.ceil(n / size))
+  if (n > 1 && Math.floor(n / count) < 2) count -= 1
+  count = Math.max(1, count, Math.ceil(n / MAX_GROUP_SIZE))
+  return Array.from({ length: count }, (_, i) => Math.floor(n / count) + (i < n % count ? 1 : 0))
+}
+
+/** Navbat rejimida har o'quvchiga qancha tegishi: "4 kishiga 1 daqiqa, 3 kishiga 1:20". */
+const turnPreview = computed(() => {
+  const total = durationSeconds.value
+  if (!perStudent.value || total === null || durationError.value !== null) return null
+  const sizes = [...new Set(splitSizes(props.studentCount, groupSize.value))].sort((a, b) => b - a)
+  if (sizes.length === 0) return null
+  return sizes.map((size) => `${size} kishilik guruhda har biriga ${describeSeconds(Math.floor(total / size))}`).join('; ')
+})
+
+function onStart(): void {
+  if (durationError.value !== null) return
+  emit('start', {
+    durationSeconds: durationSeconds.value,
+    groupSize: groupSize.value,
+    perStudentTurns: perStudent.value && durationSeconds.value !== null,
+  })
+}
 const active = computed(() => props.state?.active === true)
 const rooms = computed(() => props.state?.rooms ?? [])
 const unassigned = computed(() => props.state?.unassigned ?? [])
 const countdown = computed(() => (props.remainingMs === null ? null : formatCountdown(props.remainingMs)))
 const helpCount = computed(() => rooms.value.filter((room) => room.helpRequested).length)
 
-/** Bo'lish natijasi oldindan: masalan 7 o'quvchi -> "4 + 3". */
+/** Bo'lish natijasi oldindan: masalan 7 o'quvchi, 3 tadan -> "3 + 2 + 2". */
 const splitPreview = computed(() => {
-  const n = props.studentCount
-  if (n < 1) return null
-  const count = Math.ceil(n / MAX_GROUP_SIZE)
-  const sizes = Array.from({ length: count }, (_, i) => Math.floor(n / count) + (i < n % count ? 1 : 0))
-  return `${count} ta guruh: ${sizes.join(' + ')}`
+  const sizes = splitSizes(props.studentCount, groupSize.value)
+  if (sizes.length === 0) return null
+  return `${sizes.length} ta guruh: ${sizes.join(' + ')}`
 })
 
 function isSpeaking(room: number, member: BreakoutMemberDto): boolean {
@@ -125,9 +185,32 @@ function moveOptions(currentRoom: number): Array<{ value: number; label: string;
       class="space-y-4 p-4"
     >
       <p class="text-sm text-slate-400">
-        Darsdagi o‘quvchilar ko‘pi bilan 4 kishilik guruhlarga tasodifiy bo‘linadi. Keyin ularni
+        Darsdagi o‘quvchilar tanlangan o‘lchamdagi guruhlarga tasodifiy bo‘linadi. Keyin ularni
         qo‘lda boshqa guruhga o‘tkazishingiz mumkin.
       </p>
+
+      <fieldset class="space-y-1.5">
+        <legend class="text-xs font-medium text-slate-400">
+          Guruhda nechta o‘quvchi
+        </legend>
+        <div class="grid grid-cols-3 gap-2">
+          <button
+            v-for="size in GROUP_SIZES"
+            :key="size"
+            type="button"
+            class="rounded-lg px-3 py-2 text-sm font-medium ring-1 ring-inset transition-colors"
+            :class="groupSize === size ? 'bg-brand-500/20 text-brand-100 ring-brand-500/60' : 'bg-ink-800 text-slate-300 ring-line hover:bg-ink-750'"
+            :aria-pressed="groupSize === size"
+            @click="groupSize = size"
+          >
+            {{ size }} tadan
+          </button>
+        </div>
+        <p class="text-xs text-slate-500">
+          {{ splitPreview ?? 'Bo‘lish uchun darsda kamida 1 o‘quvchi bo‘lishi kerak.' }}
+        </p>
+      </fieldset>
+
       <label class="block space-y-1.5">
         <span class="text-xs font-medium text-slate-400">Vaqt</span>
         <select
@@ -143,14 +226,85 @@ function moveOptions(currentRoom: number): Array<{ value: number; label: string;
           </option>
         </select>
       </label>
-      <p class="text-xs text-slate-500">
-        {{ splitPreview ?? 'Bo‘lish uchun darsda kamida 1 o‘quvchi bo‘lishi kerak.' }}
+      <div
+        v-if="duration === 'custom'"
+        class="flex items-end gap-2"
+      >
+        <label class="flex-1 space-y-1">
+          <span class="text-xs text-slate-500">Daqiqa</span>
+          <input
+            v-model.number="customMinutes"
+            type="number"
+            inputmode="numeric"
+            min="0"
+            max="120"
+            class="w-full rounded-lg bg-ink-800 px-3 py-2 text-sm tabular-nums text-slate-100 ring-1 ring-inset ring-line"
+          >
+        </label>
+        <label class="flex-1 space-y-1">
+          <span class="text-xs text-slate-500">Soniya</span>
+          <input
+            v-model.number="customSeconds"
+            type="number"
+            inputmode="numeric"
+            min="0"
+            max="59"
+            step="5"
+            class="w-full rounded-lg bg-ink-800 px-3 py-2 text-sm tabular-nums text-slate-100 ring-1 ring-inset ring-line"
+          >
+        </label>
+      </div>
+
+      <fieldset
+        v-if="duration !== null"
+        class="space-y-1.5"
+      >
+        <legend class="text-xs font-medium text-slate-400">
+          Vaqt kimga
+        </legend>
+        <label class="flex cursor-pointer items-start gap-2 rounded-lg bg-ink-800/60 p-2.5 ring-1 ring-inset ring-line">
+          <input
+            v-model="perStudent"
+            type="radio"
+            :value="false"
+            class="mt-0.5 accent-brand-500"
+          >
+          <span class="text-sm">
+            <span class="block text-slate-100">Butun guruhga umumiy</span>
+            <span class="block text-xs text-slate-500">Jamoaviy ish — vaqt tugaganda signal</span>
+          </span>
+        </label>
+        <label class="flex cursor-pointer items-start gap-2 rounded-lg bg-ink-800/60 p-2.5 ring-1 ring-inset ring-line">
+          <input
+            v-model="perStudent"
+            type="radio"
+            :value="true"
+            class="mt-0.5 accent-brand-500"
+          >
+          <span class="text-sm">
+            <span class="block text-slate-100">Har o‘quvchiga navbat</span>
+            <span class="block text-xs text-slate-500">Vaqt o‘quvchilarga bo‘linadi, navbat almashganda signal</span>
+          </span>
+        </label>
+        <p
+          v-if="turnPreview !== null"
+          class="text-xs text-brand-300"
+        >
+          {{ turnPreview }}
+        </p>
+      </fieldset>
+
+      <p
+        v-if="durationError !== null"
+        class="text-xs text-amber-400"
+      >
+        {{ durationError }}
       </p>
       <BaseButton
         block
         :loading="props.busy"
-        :disabled="props.studentCount < 1"
-        @click="emit('start', duration)"
+        :disabled="props.studentCount < 1 || durationError !== null"
+        @click="onStart"
       >
         Guruhlarga bo‘lish
       </BaseButton>
@@ -214,6 +368,18 @@ function moveOptions(currentRoom: number): Array<{ value: number; label: string;
               {{ room.number === props.currentRoom ? 'Shu yerdasiz' : 'Kirish' }}
             </BaseButton>
           </header>
+          <p
+            v-if="props.turnOf(room) !== null"
+            class="mx-3 mb-1.5 flex items-center gap-1.5 rounded-md bg-brand-500/10 px-2 py-1 text-xs text-brand-200"
+          >
+            <AppIcon
+              name="clock"
+              :size="12"
+            />
+            <span class="truncate">Navbat: {{ props.turnOf(room)?.memberName ?? '—' }}
+              ({{ (props.turnOf(room)?.index ?? 0) + 1 }}/{{ props.turnOf(room)?.count }})</span>
+            <span class="ml-auto tabular-nums">{{ formatCountdown(props.turnOf(room)?.remainingMs ?? 0) }}</span>
+          </p>
           <ul class="space-y-0.5 px-2 pb-2">
             <li
               v-for="member in room.members"
