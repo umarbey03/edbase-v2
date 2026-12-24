@@ -417,7 +417,7 @@ function plannedCount(lessons: CourseLessonDto[]): number {
                     :size="52"
                   />
                   <span class="text-[13px] font-bold text-brand-500">
-                    Modul tugadi! Qoyil.
+                    Modul tugadi! Qoyil, opa.
                   </span>
                 </div>
               </template>

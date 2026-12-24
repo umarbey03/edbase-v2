@@ -53,10 +53,10 @@ import type {
  *   9. salom     — zaxira. Ma'lumot kelmasa ham ekran DOIM ishlaydi.
  * ══════════════════════════════════════════════════════════════════════
  *
- * ★ MUROJAAT "SEN" DA. O'quvchilar — bolalar va o'smirlar, maskot esa
- *   ularning "hamrohi"; "siz" bu ovozni rasmiy qilib, butun g'oyani
- *   buzardi. Loyiha egasi bergan namuna ham aynan shu ohangda edi
- *   («seni o'tgan darsda ko'rmadim…»).
+ * ★ MUROJAAT "SIZ" DA VA «OPA» BILAN (loyiha egasi, 2026-12-24): Nuri
+ *   HAMMAGA «{Ism} opa» deydi va shirin, hurmatli gapiradi. Ilgari "sen"
+ *   edi — kattalarga qo'pol eshitilardi. Yangi gap yozilsa ham shu qoida:
+ *   "sen" shakli (-san, -ding, -ng) ishlatilmaydi.
  */
 
 /** Tanlangan holat kaliti — ekranda ko'rinmaydi, sozlash va tahlil uchun. */
@@ -126,18 +126,14 @@ function firstNameOf(fullName: string): string {
 }
 
 /**
- * «Najmiddin, seni …» yoki ism bo'lmasa «Seni …».
+ * «Zuhra opa, sizni …» yoki ism bo'lmasa «Opa, sizni …».
  *
- * ★ GAPLAR KICHIK HARF BILAN yoziladi va bosh harf SHU YERDA qo'yiladi:
- * aks holda har gapning ikki nusxasini (ismli va ismsiz) saqlash kerak
- * bo'lardi. Ism yo'q holat kamdan-kam, lekin REAL — `fullName` bo'sh
+ * ★ GAPLAR KICHIK HARF BILAN yoziladi — ular DOIM murojaatdan keyin
+ * keladi. Ism yo'q holat kamdan-kam, lekin REAL — `fullName` bo'sh
  * bo'lishi mumkin.
  */
 function addressed(firstName: string, sentence: string): string {
-  if (firstName.length === 0) {
-    return sentence.charAt(0).toUpperCase() + sentence.slice(1)
-  }
-  return `${firstName}, ${sentence}`
+  return firstName.length === 0 ? `Opa, ${sentence}` : `${firstName} opa, ${sentence}`
 }
 
 /** Dars BUGUNMI (mahalliy kun bo'yicha). */
@@ -157,7 +153,7 @@ function startsToday(session: LiveSessionDto, now: Date): boolean {
  *   yasash ikki manba yaratardi.
  *
  * ★ QAYTA TOPSHIRISH (`allowResubmit`) BU YERGA KIRMAYDI: o'quvchi ishni
- *   allaqachon topshirgan va unga ustozning izohi kelgan. «Vazifang
+ *   allaqachon topshirgan va unga ustozning izohi kelgan. «Vazifangiz
  *   kutyapti» degan gap bunday holatda YOLG'ON bo'lardi — kutayotgan
  *   narsa vazifa emas, o'quvchining tuzatishi.
  */
@@ -176,12 +172,12 @@ export function pickGreeting(input: GreetingInput): GreetingMessage {
     ko'rinardi va unga tanishtiruv matni chiqardi.
 
     Davomat ma'lumoti kelmagan bo'lsa (`null`) tanishuv KO'RSATILMAYDI:
-    noaniqlikda "sen yangisan" deyishdan ko'ra oddiy salom aytish
+    noaniqlikda "siz yangisiz" deyishdan ko'ra oddiy salom aytish
     xavfsizroq.
   */
   /*
     🔴 MEHMON (audit, 2026-10-29): unda hali dars ham, vazifa ham yo'q —
-       "darsing shu yerda" degan gap yolg'on bo'lardi. Unga yagona
+       "darslaringiz shu yerda" degan gap yolg'on bo'lardi. Unga yagona
        qadam aytiladi: tarif tanlash.
   */
   if (input.audience === 'guest') {
@@ -189,7 +185,7 @@ export function pickGreeting(input: GreetingInput): GreetingMessage {
       key: 'mehmon',
       text: addressed(
         name,
-        'xush kelibsan! Men Nuri. Tarifni tanlasang, darslar shu zahoti '
+        'xush kelibsiz! Men Nuri. Tarifni tanlasangiz, darslar shu zahoti '
         + 'ochiladi — yo‘lda birga bo‘lamiz.',
       ),
     }
@@ -204,8 +200,8 @@ export function pickGreeting(input: GreetingInput): GreetingMessage {
         input.audience === 'self'
           // Mustaqil o'quvchida jonli dars va ustoz yo'q — o'z sur'atida.
           ? 'tanishib qo‘yaylik — men Nuri. Video darslar, vazifa va testlar '
-            + 'shu yerda — o‘zingga qulay vaqtda o‘qiysan. Yo‘lda birga bo‘lamiz!'
-          : 'tanishib qo‘yaylik — men Nuri. Darsing, vazifang va natijalaring '
+            + 'shu yerda — o‘zingizga qulay vaqtda o‘qiysiz. Yo‘lda birga bo‘lamiz!'
+          : 'tanishib qo‘yaylik — men Nuri. Darslaringiz, vazifalaringiz va natijalaringiz '
             + 'shu yerda. Yo‘lda birga bo‘lamiz!',
       ),
     }
@@ -215,7 +211,7 @@ export function pickGreeting(input: GreetingInput): GreetingMessage {
   if (input.liveSession !== null) {
     return {
       key: 'jonli',
-      text: addressed(name, 'darsimiz allaqachon boshlandi! Kutyapmiz, tez qo‘shil.'),
+      text: addressed(name, 'darsimiz allaqachon boshlandi! Sizni kutyapmiz, tezroq qo‘shiling.'),
     }
   }
 
@@ -228,7 +224,7 @@ export function pickGreeting(input: GreetingInput): GreetingMessage {
       kelmagan" degani. Alohida so'rov ham, alohida endpoint ham kerak
       emas.
 
-    ★ MATN AYBLAMAYDI. «Kelmading» emas, «ko'rmadim» — bu loyiha egasi
+    ★ MATN AYBLAMAYDI. «Kelmadingiz» emas, «ko'rmadim» — bu loyiha egasi
       bergan namunadagi ohang va u ataylab: aybdor his qilgan o'quvchi
       qaytib kelmaydi, sog'ingan maskot esa qaytishga sabab beradi.
   */
@@ -249,10 +245,10 @@ export function pickGreeting(input: GreetingInput): GreetingMessage {
       text: todaySession !== null
         ? addressed(
           name,
-          `seni o‘tgan darsda ko‘rmadim… Bugun soat ${formatTime(todaySession.scheduledStart)} da `
+          `sizni o‘tgan darsda ko‘rmadim, sog‘indim… Bugun soat ${formatTime(todaySession.scheduledStart)} da `
           + 'darsimiz bor — birga o‘qiymizmi?',
         )
-        : addressed(name, 'seni o‘tgan darsda ko‘rmadim… Qaytding, demak davom etamiz!'),
+        : addressed(name, 'sizni o‘tgan darsda ko‘rmadim, sog‘indim… Qaytganingizdan xursandman, birga davom etamiz!'),
     }
   }
 
@@ -266,8 +262,8 @@ export function pickGreeting(input: GreetingInput): GreetingMessage {
       text: addressed(
         name,
         overdue.length === 1
-          ? 'bitta vazifang muddatidan kechikdi. Zarari yo‘q — bugun yopamiz.'
-          : `${overdue.length} ta vazifang muddatidan kechikdi. Bittadan boshlaymiz.`,
+          ? 'bitta vazifangiz muddatidan kechikibdi. Hechqisi yo‘q — bugun birga yopamiz.'
+          : `${overdue.length} ta vazifangiz muddatidan kechikibdi. Hechqisi yo‘q — bittadan boshlaymiz.`,
       ),
     }
   }
@@ -277,7 +273,7 @@ export function pickGreeting(input: GreetingInput): GreetingMessage {
       key: 'bugun',
       text: addressed(
         name,
-        `bugun soat ${formatTime(todaySession.scheduledStart)} da darsimiz bor. Tayyormisan?`,
+        `bugun soat ${formatTime(todaySession.scheduledStart)} da darsimiz bor. Tayyormisiz?`,
       ),
     }
   }
@@ -288,15 +284,15 @@ export function pickGreeting(input: GreetingInput): GreetingMessage {
       text: addressed(
         name,
         pending.length === 1
-          ? 'bitta vazifang seni kutyapti. Bugun yopib qo‘yamizmi?'
-          : `${pending.length} ta vazifang seni kutyapti. Bugun bittasini yopamizmi?`,
+          ? 'bitta vazifangiz sizni kutyapti. Bugun yopib qo‘yamizmi?'
+          : `${pending.length} ta vazifangiz sizni kutyapti. Bugun bittasini yopamizmi?`,
       ),
     }
   }
 
   /* ─────────────────────────────────────────────────── 7. QARZ ───────── */
   /*
-    ★ SUMMA AYTILADI, "qarzing bor" bilan cheklanilmaydi: o'quvchi buni
+    ★ SUMMA AYTILADI, "qarzingiz bor" bilan cheklanilmaydi: o'quvchi buni
       uyda ota-onasiga yetkazadi va aniq raqamsiz gap foydasiz bo'lardi.
       Raqamning O'ZI o'quvchiga allaqachon ochiq (profil moliya bo'limi),
       ya'ni bu yerda YANGI ma'lumot oshkor bo'lmayapti.
@@ -312,7 +308,7 @@ export function pickGreeting(input: GreetingInput): GreetingMessage {
         name,
         // ★ "uyda eslatib qo'ysang" OLIB TASHLANDI (audit): o'quvchi bola deb
         //   faraz qilinardi, kattalar uchun g'alati edi.
-        `to‘lov bo‘yicha ${formatSum(input.debt)} qarz turibdi. Profil bo‘limida batafsil ko‘rasan.`,
+        `to‘lov bo‘yicha ${formatSum(input.debt)} qarz turibdi. Profil bo‘limida batafsil ko‘rishingiz mumkin.`,
       ),
     }
   }
@@ -327,7 +323,7 @@ export function pickGreeting(input: GreetingInput): GreetingMessage {
       key: 'seriya',
       text: addressed(
         name,
-        `ketma-ket ${attendance.streak} darsda qatnashding — zo‘r ketyapsan! `
+        `ketma-ket ${attendance.streak} darsda qatnashdingiz — zo‘r ketyapsiz! `
         + 'Shu ruhda davom etamiz.',
       ),
     }
@@ -342,14 +338,14 @@ export function pickGreeting(input: GreetingInput): GreetingMessage {
   */
   return {
     key: 'salom',
-    text: addressed(name, 'yana ko‘rishganimizdan xursandman. Bugun nima o‘rganamiz?'),
+    text: addressed(name, 'siz bilan yana ko‘rishganimdan xursandman. Bugun nima o‘rganamiz?'),
   }
 }
 
 /**
  * Salomlashuv holati → maskot kayfiyati (2026-10-29, fonus-maskot).
  *
- * ★ GAP BILAN YUZ BIR XIL BO'LSIN: «seni ko'rmadim» deyayotgan maskot
+ * ★ GAP BILAN YUZ BIR XIL BO'LSIN: «sizni ko'rmadim» deyayotgan maskot
  *   kulib turmasin. Xavotirli holatlar `concerned` — xafa emas, "birga hal
  *   qilamiz" yuzi (`features/mascot/model/mood.ts` dagi qoida).
  */
