@@ -13,7 +13,7 @@ export type MascotMood =
   | 'encouraging'
   /** Qoldirilgan dars yoki kechikkan vazifa — xavotirda, lekin ayblamaydi. */
   | 'concerned'
-  /** Bir necha kun faollik yo'q — mudroq, olov xira ("seni sog'indim"). */
+  /** Bir necha kun faollik yo'q — mudroq, olov xira ("sizni sog'indim"). */
   | 'sleepy'
   /** Dars ayni hozir ketyapti yoki muddati yaqin ish — o'ylayapti. */
   | 'thinking'

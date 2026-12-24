@@ -34,9 +34,9 @@ import type { MascotMood } from './types'
  *   7. encouraging· pending/default.
  * ══════════════════════════════════════════════════════════════════════
  *
- * 🔴 HECH QACHON UYALTIRMAYDI: xavotir gaplari "sen qilmading" emas,
+ * 🔴 HECH QACHON UYALTIRMAYDI: xavotir gaplari "siz qilmadingiz" emas,
  *    "birga yopamiz" ohangida; raqamlar faqat yaxshi xabarda aytiladi.
- *    Murojaat "sen" da — salomlashuvdagi «Nuri» ovozi bilan bir xil
+ *    Murojaat "siz" da va «opa» bilan — salomlashuvdagi «Nuri» ovozi bilan bir xil
  *    (`nuri-greeting/model/greeting-message.ts` dagi izoh).
  */
 
@@ -179,18 +179,18 @@ function winText(win: Win, s: MoodSignals): { title: string, message: string } {
       // Mustaqil o'quvchining reytingi — mustaqil o'quvchilar orasida (audit, 2026-10-29).
       const where = s.isSelfStudy ? 'Mustaqillar orasida' : 'Guruhda'
       return s.rank === 1
-        ? { title: `${where} 1-o‘rin!`, message: 'Bu oy eng ko‘p ball sen tomonda. Zo‘r ketyapsan!' }
-        : { title: `${where} ${s.rank}-o‘rin!`, message: 'Kuchli uchlikdasan. Yana bir oz — va cho‘qqi seniki.' }
+        ? { title: `${where} 1-o‘rin!`, message: 'Bu oy eng ko‘p ball siz tomonda, opa. Zo‘r ketyapsiz!' }
+        : { title: `${where} ${s.rank}-o‘rin!`, message: 'Kuchli uchlikdasiz, opa. Yana bir oz — va cho‘qqi sizniki.' }
     }
     case 'streak-bonus':
       return {
         title: `Ketma-ket ${s.attendanceStreak} dars!`,
-        message: 'Bitta ham darsni qoldirmading — bonus ball ham sening. Qoyil!',
+        message: 'Bitta ham darsni qoldirmadingiz, opa — bonus ball ham sizniki. Qoyil!',
       }
     case 'top-grades':
       return {
         title: 'A’lo baholar!',
-        message: `Vazifalaringdan o‘rtacha ${Math.round(s.avgGradePercent ?? 0)}%. Shu ruhda davom et!`,
+        message: `Opa, vazifalaringizdan o‘rtacha ${Math.round(s.avgGradePercent ?? 0)}%. Shu ruhda davom eting!`,
       }
   }
 }
@@ -206,17 +206,17 @@ function worryText(worry: Worry, s: MoodSignals): { title: string, message: stri
   switch (worry) {
     case 'missed-lesson':
       return {
-        title: 'Seni o‘tgan darsda ko‘rmadim',
-        message: 'Hech gap emas — o‘tgan mavzuni ko‘rib, keyingi darsga birga tayyorlanamiz.',
+        title: 'Opa, sizni o‘tgan darsda ko‘rmadim',
+        message: 'Hechqisi yo‘q — o‘tgan mavzuni ko‘rib, keyingi darsga birga tayyorlanamiz.',
       }
     case 'overdue':
       return {
         title: (s.overdueCount ?? 0) === 1 ? 'Bitta vazifa kutib qoldi' : `${s.overdueCount} ta vazifa kutib qoldi`,
-        message: 'Zarari yo‘q — bittadan boshlaymiz. Bugun bittasini yopamizmi?',
+        message: 'Hechqisi yo‘q, opa — bittadan boshlaymiz. Bugun bittasini yopamizmi?',
       }
     case 'low-attendance':
       return {
-        title: 'Darslarda seni sog‘inyapmiz',
+        title: 'Opa, darslarda sizni sog‘inyapmiz',
         message: 'Har bir dars — oldinga bir qadam. Keyingisiga birga boramizmi?',
       }
   }
@@ -229,7 +229,7 @@ export function decideMood(s: MoodSignals): MoodResult {
       mood: 'thinking',
       reason: 'live',
       title: 'Dars ketyapti!',
-      message: 'Hamma joyida — faqat sen yetishmayapsan. Tez qo‘shil!',
+      message: 'Hamma joyida — faqat siz yetishmayapsiz, opa. Tezroq qo‘shiling!',
       action: 'join-live',
     }
   }
@@ -243,8 +243,8 @@ export function decideMood(s: MoodSignals): MoodResult {
       reason: 'new',
       title: 'Yo‘lni birga boshlaymiz!',
       message: s.isSelfStudy
-        ? 'Birinchi darsni ochib ko‘r — men har qadamda yoningdaman.'
-        : 'Birinchi darsdan keyin bu yerda yutuqlaring paydo bo‘ladi.',
+        ? 'Opa, birinchi darsni ochib ko‘ring — men har qadamda yoningizdaman.'
+        : 'Opa, birinchi darsdan keyin bu yerda yutuqlaringiz paydo bo‘ladi.',
       action: defaultAction(s) ?? (s.isSelfStudy ? 'learn' : null),
     }
   }
@@ -254,7 +254,7 @@ export function decideMood(s: MoodSignals): MoodResult {
     return {
       mood: 'sleepy',
       reason: 'inactive',
-      title: 'Seni sog‘indim!',
+      title: 'Opa, sizni sog‘indim!',
       message: 'Bir necha kundan beri ko‘rishmadik. Kichik bir qadamdan qayta boshlaymizmi?',
       action: (s.overdueCount ?? 0) > 0 || (s.pendingCount ?? 0) > 0 ? 'assignments' : 'learn',
     }
@@ -293,7 +293,7 @@ export function decideMood(s: MoodSignals): MoodResult {
       mood: 'thinking',
       reason: 'due-soon',
       title: 'Muddat yaqinlashyapti',
-      message: 'Bir vazifaning muddati ertagacha. Hozir boshlasak — bemalol ulguramiz.',
+      message: 'Opa, bir vazifaning muddati ertagacha. Hozir boshlasak — bemalol ulguramiz.',
       action: 'assignments',
     }
   }
@@ -304,9 +304,9 @@ export function decideMood(s: MoodSignals): MoodResult {
     return {
       mood: 'happy',
       reason: 'doing-well',
-      title: 'Zo‘r ketyapsan!',
+      title: 'Opa, zo‘r ketyapsiz!',
       message: pending > 0
-        ? 'Shu ruhda davom etamiz. Navbatdagi vazifa ham seni kutyapti.'
+        ? 'Shu ruhda davom etamiz. Navbatdagi vazifa ham sizni kutyapti.'
         : 'Shu ruhda davom etamiz — har kungi kichik qadam katta natija beradi.',
       action: defaultAction(s) ?? 'rating',
     }
@@ -317,7 +317,7 @@ export function decideMood(s: MoodSignals): MoodResult {
     return {
       mood: 'encouraging',
       reason: 'pending',
-      title: 'Vazifang kutyapti',
+      title: 'Opa, vazifangiz kutyapti',
       message: 'Bugun bittasini yopib qo‘yamizmi? Boshlash — eng qiyini.',
       action: 'assignments',
     }
@@ -326,8 +326,8 @@ export function decideMood(s: MoodSignals): MoodResult {
   return {
     mood: 'encouraging',
     reason: 'default',
-    title: 'Bugun nima o‘rganamiz?',
-    message: 'Har kuni ozgina — va natija o‘zi keladi. Men yoningdaman.',
+    title: 'Opa, bugun nima o‘rganamiz?',
+    message: 'Har kuni ozgina — va natija o‘zi keladi. Men yoningizdaman.',
     action: s.isSelfStudy ? 'learn' : 'rating',
   }
 }

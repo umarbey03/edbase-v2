@@ -210,7 +210,7 @@ export const HERO = {
     sahna ichida, telefonda esa tugmalar ostidagi kichik qatorda (ilgari
     telefonda birinchi ekran faqat matndan iborat edi).
 
-    🔴 «SIZ»DA: ilovada Nuri o'quvchiga «sen» deydi, landingda esa begona
+    🔴 «SIZ»DA: ilovada ham, landingda ham Nuri «siz»laydi; bu yerda begona
        odamga murojaat qilinadi — u yerda «sen» qo'pol eshitilardi.
   */
   nuriGreeting: 'Salom! Men Nuri — kabinetingizda har kuni yoningizdaman.',
