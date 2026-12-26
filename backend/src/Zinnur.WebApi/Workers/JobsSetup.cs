@@ -122,6 +122,11 @@ internal static class JobsSetup
         services.AddScoped<IScheduledJob>(sp => new Zinnur.Application.Progress.Services.StreakReminderJob(
             sp.GetRequiredService<Zinnur.Application.Progress.Services.IStreakReminderService>()));
 
+        // ★ DARS ESLATMALARI (2026-12-26) — SHARTSIZ: yoqish qarori paneldagi
+        //   `lessons.reminders_enabled`, vaqt oynalari servisda.
+        services.AddScoped<IScheduledJob>(sp => new LessonReminderJob(
+            sp.GetRequiredService<ILessonReminderService>()));
+
         services.AddScoped<IScheduledJob>(sp => new SelfStudyAutoAssignJob(
             sp.GetRequiredService<Zinnur.Application.SelfStudy.Pool.ICuratorPoolService>(),
             TimeSpan.FromMinutes(1)));
