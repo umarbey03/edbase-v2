@@ -1492,6 +1492,40 @@ public static class SettingsRegistry
             DefaultValue = "true",
         },
 
+        // ================================================================ DARS ESLATMALARI (2026-12-26)
+        //
+        // Ikkalasini `LessonReminderJob` HAR YURISHDA o'qiydi — paneldan
+        // o'zgartirilgan qiymat bir daqiqa ichida ishlaydi.
+
+        new()
+        {
+            Key = "lessons.reminders_enabled",
+            Group = SettingGroup.Gamification,
+            DisplayName = "Dars eslatmalari (guruh o'quvchilariga)",
+            Description =
+                "Dars kuni ertalab 09:00 da va darsdan 30 daqiqa oldin Telegram orqali eslatma boradi. "
+                + "Bekor qilingan darsga eslatma ketmaydi.",
+            Kind = SettingValueKind.Toggle,
+            Source = SettingSource.Database,
+
+            // ★ STANDART — YOQIQ: loyiha egasi aynan shuni so'radi (2026-12-26).
+            DefaultValue = "true",
+        },
+
+        new()
+        {
+            Key = "lessons.reminders_all_groups",
+            Group = SettingGroup.Gamification,
+            DisplayName = "Dars eslatmalari hamma guruhga yuborilsin",
+            Description =
+                "O'chiq bo'lsa, eslatma faqat oxirgi 14 kunda platformada kamida bitta darsi boshlangan "
+                + "guruhlarga boradi. Yoqilsa — jadvalida darsi bor HAMMA guruhga, darsini platformada "
+                + "o'tmaydiganlarga ham.",
+            Kind = SettingValueKind.Toggle,
+            Source = SettingSource.Database,
+            DefaultValue = "false",
+        },
+
         // ================================================================ MUSTAQIL ESLATMALAR (2026-11-25)
         //
         // Ikkalasini `SelfStudyNudgeJob` HAR YURISHDA o'qiydi — paneldan
@@ -1766,6 +1800,10 @@ public static class SettingsRegistry
         public const string PointsEnabled = "gamification.points_enabled";
         public const string PointsLessonMessageEnabled = "gamification.lesson_message_enabled";
         public const string StreakReminderEnabled = "gamification.streak_reminder_enabled";
+
+        // ---------------------------------------------------------------- dars eslatmalari
+        public const string LessonRemindersEnabled = "lessons.reminders_enabled";
+        public const string LessonRemindersAllGroups = "lessons.reminders_all_groups";
 
         // ---------------------------------------------------------------- mustaqil eslatmalar
         public const string SelfStudyNudgesEnabled = "selfstudy.nudges_enabled";

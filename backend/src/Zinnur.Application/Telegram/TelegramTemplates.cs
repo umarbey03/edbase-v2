@@ -225,6 +225,12 @@ public static class TelegramTemplates
     /// </summary>
     public const string StreakReminder = "streak_reminder";
 
+    /// <summary>Guruh o'quvchisiga ertalab: bugun darsingiz bor (2026-12-26).</summary>
+    public const string LessonToday = "lesson_today";
+
+    /// <summary>Guruh o'quvchisiga darsdan 30 daqiqa oldin (2026-12-26).</summary>
+    public const string LessonSoon = "lesson_soon";
+
     /// <summary>
     /// Darsga kelmagan o'quvchiga yuborilgan xabar (2026-08-18).
     ///
@@ -343,6 +349,7 @@ public static class TelegramTemplates
 
         PointsLesson => TelegramMarkup.OpenApp,
         StreakReminder => TelegramMarkup.OpenApp,
+        LessonToday or LessonSoon => TelegramMarkup.OpenApp,
 
         ShopOrderStaff => TelegramMarkup.InlineButtons,
         ShopOrderConfirmed => TelegramMarkup.OpenApp,
@@ -919,6 +926,48 @@ public static class TelegramTemplates
             text += $"\n\n🎁 {nextBonusDay} kunlik seriyada <b>+{nextBonus}</b> bonus.";
         return text;
     }
+
+    /* ===== 2026-12-26: dars eslatmalari ===== */
+
+    /// <summary>
+    /// «Zuhra opa» — Nuri ovozi bilan bir xil (`greeting-message.ts`): hammaga
+    /// «opa» va «siz». To'liq ismning birinchi so'zi olinadi.
+    /// </summary>
+    private static string PoliteName(string? fullName)
+    {
+        var first = (fullName ?? string.Empty)
+            .Split((char[]?)null, 2, StringSplitOptions.RemoveEmptyEntries)
+            .FirstOrDefault();
+        return first is null ? "Opa" : $"{NotificationText.Parameter(first, 20)} opa";
+    }
+
+    private static string Clock(DateTimeOffset local) => local.ToString("HH:mm", CultureInfo.InvariantCulture);
+
+    /// <summary>Ertalabki eslatma. <paramref name="lessons"/> — mahalliy vaqtda, tartiblangan, bo'sh emas.</summary>
+    public static string LessonTodayText(
+        string studentName, IReadOnlyList<(string GroupName, DateTimeOffset LocalStart)> lessons)
+    {
+        ArgumentNullException.ThrowIfNull(lessons);
+        var name = PoliteName(studentName);
+
+        if (lessons.Count == 1)
+        {
+            return $"☀️ {name}, bugun soat <b>{Clock(lessons[0].LocalStart)}</b> da darsimiz bor.\n\n"
+                + $"👥 {NotificationText.Parameter(lessons[0].GroupName, 100)}\n\nSizni kutamiz!";
+        }
+
+        var lines = lessons.Select(l =>
+            $"🕐 <b>{Clock(l.LocalStart)}</b> — {NotificationText.Parameter(l.GroupName, 100)}");
+        return $"☀️ {name}, bugun {lessons.Count} ta darsimiz bor:\n\n"
+            + string.Join('\n', lines) + "\n\nSizni kutamiz!";
+    }
+
+    /// <summary>Darsdan oldingi eslatma.</summary>
+    public static string LessonSoonText(
+        string studentName, string groupName, DateTimeOffset localStart, int minutesLeft) =>
+        $"⏰ {PoliteName(studentName)}, darsimiz <b>{minutesLeft} daqiqadan keyin</b>, "
+        + $"soat {Clock(localStart)} da boshlanadi.\n\n"
+        + $"👥 {NotificationText.Parameter(groupName, 100)}\n\nTayyorlanib turing!";
 
     /* ===== 2026-10-29: onlayn sotuv ===== */
 

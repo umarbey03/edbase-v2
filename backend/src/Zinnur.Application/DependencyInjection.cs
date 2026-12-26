@@ -313,6 +313,7 @@ public static class DependencyInjection
         services.AddScoped<IPointsSyncService, PointsSyncService>();
         services.AddScoped<IDailyStreakService, DailyStreakService>();
         services.AddScoped<IStreakReminderService, StreakReminderService>();
+        services.AddScoped<LiveSessions.Services.ILessonReminderService, LiveSessions.Services.LessonReminderService>();
         services.AddScoped<ILetterProgressService, LetterProgressService>();
         services.AddScoped<IBadgeService, BadgeService>();
         services.AddScoped<IAttendanceSummaryService, AttendanceSummaryService>();
